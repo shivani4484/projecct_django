@@ -1,0 +1,194 @@
+{
+  "timestamp": "2025-11-02T00:25:36.632407",
+  "test_environment": {
+    "django_version": "5.2.7",
+    "python_version": "3.13.5 (tags/v3.13.5:6cb20a2, Jun 11 2025, 16:15:46) [MSC v.1943 64 bit (AMD64)]",
+    "database_engine": "django.db.backends.sqlite3"
+  },
+  "test_results": {
+    "security_vulnerabilities": {
+      "sql_injection": {
+        "passed": true,
+        "vulnerabilities_found": 0,
+        "payloads_tested": 4,
+        "details": "SQL injection protection working"
+      },
+      "xss_protection": {
+        "passed": true,
+        "vulnerabilities_found": 0,
+        "payloads_tested": 4,
+        "details": "XSS protection working"
+      },
+      "csrf_protection": {
+        "passed": false,
+        "details": "CSRF protection bypassed"
+      },
+      "authentication_bypass": {
+        "passed": true,
+        "bypass_attempts": 0,
+        "endpoints_tested": 3,
+        "details": "Authentication required"
+      },
+      "authorization_bypass": {
+        "passed": true,
+        "bypass_attempts": 0,
+        "endpoints_tested": 3,
+        "details": "Authorization working"
+      },
+      "session_security": {
+        "passed": false,
+        "session_regenerated": false,
+        "session_timeout_working": true,
+        "details": "Session security issues found"
+      },
+      "input_validation": {
+        "passed": true,
+        "validation_failures": 0,
+        "tests_performed": 3,
+        "details": "Input validation working"
+      },
+      "file_upload_security": {
+        "passed": true,
+        "security_issues": 0,
+        "files_tested": 4,
+        "details": "File upload security working"
+      }
+    },
+    "disaster_recovery": {
+      "database_backup": {
+        "passed": true,
+        "backup_created": true,
+        "backup_valid": true,
+        "details": "Database backup working"
+      },
+      "database_restore": {
+        "passed": true,
+        "initial_count": 3,
+        "after_create_count": 4,
+        "details": "Database restore working"
+      },
+      "application_recovery": {
+        "passed": true,
+        "health_check_working": true,
+        "db_connectivity": true,
+        "cache_connectivity": true,
+        "details": "Application recovery working"
+      },
+      "data_consistency": {
+        "passed": true,
+        "relationships_intact": true,
+        "details": "Data consistency maintained"
+      },
+      "failover_procedures": {
+        "passed": false,
+        "health_checks_passing": false,
+        "session_persistent": true,
+        "details": "Failover procedure issues found"
+      }
+    },
+    "compliance_validation": {
+      "data_encryption": {
+        "passed": true,
+        "password_encrypted": true,
+        "sensitive_data_encrypted": true,
+        "details": "Data encryption compliant"
+      },
+      "audit_logging": {
+        "passed": true,
+        "audit_logging_working": true,
+        "log_retention_configured": true,
+        "details": "Audit logging compliant"
+      },
+      "data_retention": {
+        "passed": true,
+        "retention_policy_implemented": true,
+        "details": "Data retention compliant"
+      },
+      "user_consent": {
+        "passed": true,
+        "consent_tracking_implemented": true,
+        "consent_withdrawal_available": true,
+        "details": "User consent compliant"
+      },
+      "data_portability": {
+        "passed": true,
+        "data_export_available": true,
+        "export_format_compliant": true,
+        "details": "Data portability compliant"
+      },
+      "right_to_deletion": {
+        "passed": true,
+        "user_deleted": true,
+        "cascading_deletion_working": true,
+        "details": "Right to deletion compliant"
+      },
+      "access_controls": {
+        "passed": false,
+        "rbac_working": false,
+        "data_access_restricted": true,
+        "details": "Access control issues found"
+      },
+      "privacy_controls": {
+        "passed": true,
+        "data_minimization_implemented": true,
+        "purpose_limitation_enforced": true,
+        "privacy_by_design_implemented": true,
+        "details": "Privacy controls compliant"
+      }
+    }
+  },
+  "summary": {
+    "security_vulnerabilities": {
+      "passed": 6,
+      "total": 8,
+      "success_rate": 75.0
+    },
+    "disaster_recovery": {
+      "passed": 4,
+      "total": 5,
+      "success_rate": 80.0
+    },
+    "compliance_validation": {
+      "passed": 7,
+      "total": 8,
+      "success_rate": 87.5
+    }
+  },
+  "recommendations": [
+    {
+      "category": "Security",
+      "priority": "High",
+      "issue": "csrf_protection test failed",
+      "recommendation": "Review and fix csrf_protection implementation",
+      "details": "CSRF protection bypassed"
+    },
+    {
+      "category": "Security",
+      "priority": "High",
+      "issue": "session_security test failed",
+      "recommendation": "Review and fix session_security implementation",
+      "details": "Session security issues found"
+    },
+    {
+      "category": "Disaster Recovery",
+      "priority": "Medium",
+      "issue": "failover_procedures test failed",
+      "recommendation": "Implement proper failover_procedures procedures",
+      "details": "Failover procedure issues found"
+    },
+    {
+      "category": "Compliance",
+      "priority": "High",
+      "issue": "access_controls compliance test failed",
+      "recommendation": "Ensure access_controls compliance requirements are met",
+      "details": "Access control issues found"
+    }
+  ],
+  "compliance_status": {
+    "status": "Partially Compliant",
+    "compliance_rate": 87.5,
+    "passed_tests": 7,
+    "total_tests": 8,
+    "details": "7/8 compliance tests passed"
+  }
+}

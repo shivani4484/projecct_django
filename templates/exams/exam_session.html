@@ -1,0 +1,1125 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}{% if is_monitoring %}Monitoring: {{ exam.title }}{% else %}Taking: {{ exam.title }}{% endif %} - {{ block.super }}{% endblock %}
+
+{% block extra_css %}
+<style>
+    body {
+        background: #f8fafc;
+    }
+    
+    .exam-container {
+        max-width: 1000px;
+        margin: 0 auto;
+        padding: 1rem;
+    }
+    
+    .exam-header {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        color: white;
+        padding: 1.5rem;
+        border-radius: 12px;
+        margin-bottom: 1.5rem;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+    }
+    
+    .exam-info h1 {
+        margin: 0 0 0.5rem 0;
+        font-size: 1.5rem;
+    }
+    
+    .exam-meta {
+        font-size: 0.9rem;
+        opacity: 0.9;
+    }
+    
+    .timer-container {
+        text-align: center;
+    }
+    
+    .timer {
+        font-size: 2rem;
+        font-weight: bold;
+        margin-bottom: 0.5rem;
+    }
+    
+    .timer.warning {
+        color: #fbbf24;
+    }
+    
+    .timer.danger {
+        color: #ef4444;
+        animation: pulse 1s infinite;
+    }
+    
+    @keyframes pulse {
+        0%, 100% { opacity: 1; }
+        50% { opacity: 0.7; }
+    }
+    
+    .exam-content {
+        display: grid;
+        grid-template-columns: 1fr 300px;
+        gap: 1.5rem;
+    }
+    
+    .question-area {
+        background: white;
+        border-radius: 12px;
+        padding: 2rem;
+        box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+    }
+    
+    .question-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 1.5rem;
+        padding-bottom: 1rem;
+        border-bottom: 2px solid #e2e8f0;
+    }
+    
+    .question-number {
+        font-size: 1.25rem;
+        font-weight: 600;
+        color: #2d3748;
+    }
+    
+    .question-points {
+        background: #667eea;
+        color: white;
+        padding: 0.25rem 0.75rem;
+        border-radius: 9999px;
+        font-size: 0.875rem;
+        font-weight: 500;
+    }
+    
+    .question-content {
+        font-size: 1.1rem;
+        line-height: 1.6;
+        color: #2d3748;
+        margin-bottom: 2rem;
+    }
+    
+    .question-options {
+        display: flex;
+        flex-direction: column;
+        gap: 1rem;
+    }
+    
+    .option-item {
+        display: flex;
+        align-items: center;
+        padding: 1rem;
+        background: #f7fafc;
+        border: 2px solid #e2e8f0;
+        border-radius: 8px;
+        cursor: pointer;
+        transition: all 0.3s ease;
+    }
+    
+    .option-item:hover {
+        background: #edf2f7;
+        border-color: #cbd5e0;
+    }
+    
+    .option-item.selected {
+        background: #e6fffa;
+        border-color: #38b2ac;
+    }
+    
+    .option-radio {
+        margin-right: 1rem;
+        transform: scale(1.2);
+    }
+    
+    .option-letter {
+        width: 32px;
+        height: 32px;
+        background: #e2e8f0;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-weight: 600;
+        margin-right: 1rem;
+        color: #4a5568;
+    }
+    
+    .option-item.selected .option-letter {
+        background: #38b2ac;
+        color: white;
+    }
+    
+    .option-text {
+        flex: 1;
+        font-size: 1rem;
+        line-height: 1.5;
+    }
+    
+    .descriptive-answer {
+        width: 100%;
+        min-height: 200px;
+        padding: 1rem;
+        border: 2px solid #e2e8f0;
+        border-radius: 8px;
+        font-size: 1rem;
+        line-height: 1.5;
+        resize: vertical;
+    }
+    
+    .descriptive-answer:focus {
+        outline: none;
+        border-color: #667eea;
+        box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+    }
+    
+    .word-count {
+        text-align: right;
+        font-size: 0.875rem;
+        color: #718096;
+        margin-top: 0.5rem;
+    }
+    
+    .sidebar {
+        display: flex;
+        flex-direction: column;
+        gap: 1.5rem;
+    }
+    
+    .sidebar-card {
+        background: white;
+        border-radius: 12px;
+        padding: 1.5rem;
+        box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+    }
+    
+    .sidebar-title {
+        font-size: 1.125rem;
+        font-weight: 600;
+        color: #2d3748;
+        margin-bottom: 1rem;
+    }
+    
+    .question-nav {
+        display: grid;
+        grid-template-columns: repeat(5, 1fr);
+        gap: 0.5rem;
+    }
+    
+    .question-nav-btn {
+        width: 40px;
+        height: 40px;
+        border: 2px solid #e2e8f0;
+        background: white;
+        border-radius: 8px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-weight: 600;
+        cursor: pointer;
+        transition: all 0.3s ease;
+    }
+    
+    .question-nav-btn:hover {
+        border-color: #cbd5e0;
+        background: #f7fafc;
+    }
+    
+    .question-nav-btn.current {
+        background: #667eea;
+        border-color: #667eea;
+        color: white;
+    }
+    
+    .question-nav-btn.answered {
+        background: #48bb78;
+        border-color: #48bb78;
+        color: white;
+    }
+    
+    .question-nav-btn.flagged {
+        background: #ed8936;
+        border-color: #ed8936;
+        color: white;
+    }
+    
+    .navigation-controls {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-top: 2rem;
+        padding-top: 1.5rem;
+        border-top: 2px solid #e2e8f0;
+    }
+    
+    .nav-btn {
+        padding: 0.75rem 1.5rem;
+        border: none;
+        border-radius: 8px;
+        font-weight: 600;
+        cursor: pointer;
+        transition: all 0.3s ease;
+    }
+    
+    .nav-btn:disabled {
+        opacity: 0.5;
+        cursor: not-allowed;
+    }
+    
+    .nav-btn.prev {
+        background: #e2e8f0;
+        color: #4a5568;
+    }
+    
+    .nav-btn.prev:hover:not(:disabled) {
+        background: #cbd5e0;
+    }
+    
+    .nav-btn.next {
+        background: #667eea;
+        color: white;
+    }
+    
+    .nav-btn.next:hover:not(:disabled) {
+        background: #5a67d8;
+    }
+    
+    .nav-btn.submit {
+        background: #48bb78;
+        color: white;
+    }
+    
+    .nav-btn.submit:hover {
+        background: #38a169;
+    }
+    
+    .flag-btn {
+        background: #fed7d7;
+        color: #c53030;
+        border: 2px solid #feb2b2;
+        padding: 0.5rem 1rem;
+        border-radius: 6px;
+        font-size: 0.875rem;
+        cursor: pointer;
+        transition: all 0.3s ease;
+    }
+    
+    .flag-btn.flagged {
+        background: #c53030;
+        color: white;
+        border-color: #c53030;
+    }
+    
+    .auto-save-indicator {
+        font-size: 0.875rem;
+        color: #718096;
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+    }
+    
+    .save-status {
+        width: 8px;
+        height: 8px;
+        border-radius: 50%;
+        background: #48bb78;
+    }
+    
+    .save-status.saving {
+        background: #ed8936;
+        animation: pulse 1s infinite;
+    }
+    
+    .monitoring-banner {
+        background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+        color: white;
+        padding: 1rem 0;
+        margin-bottom: 1rem;
+    }
+    
+    .monitoring-banner .btn {
+        background: rgba(255, 255, 255, 0.2);
+        color: white;
+        border: 1px solid rgba(255, 255, 255, 0.3);
+        padding: 0.5rem 1rem;
+        border-radius: 6px;
+        text-decoration: none;
+        font-size: 0.875rem;
+        transition: all 0.3s ease;
+    }
+    
+    .monitoring-banner .btn:hover {
+        background: rgba(255, 255, 255, 0.3);
+        text-decoration: none;
+        color: white;
+    }
+    
+    @media (max-width: 768px) {
+        .exam-content {
+            grid-template-columns: 1fr;
+        }
+        
+        .monitoring-banner .flex {
+            flex-direction: column;
+            gap: 1rem;
+        }
+        
+        .exam-header {
+            flex-direction: column;
+            text-align: center;
+            gap: 1rem;
+        }
+        
+        .question-nav {
+            grid-template-columns: repeat(4, 1fr);
+        }
+        
+        .navigation-controls {
+            flex-direction: column;
+            gap: 1rem;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="exam-container">
+    <!-- Exam Header -->
+    <div class="exam-header">
+        <div class="exam-info">
+            <h1>{{ exam.title }}</h1>
+            <div class="exam-meta">
+                Question <span id="current-question-num">1</span> of {{ questions|length }}
+                • {{ exam.duration_minutes }} minutes total
+            </div>
+        </div>
+        <div class="timer-container">
+            <div id="timer" class="timer">{{ time_remaining_seconds|floatformat:0 }}</div>
+            <div>Time Remaining</div>
+        </div>
+    </div>
+    
+    {% if is_monitoring %}
+    <!-- Monitoring Mode Banner -->
+    <div class="monitoring-banner">
+        <div class="container">
+            <div class="flex items-center justify-between">
+                <div class="flex items-center gap-3">
+                    <i class="fas fa-eye text-2xl"></i>
+                    <div>
+                        <h3 class="text-lg font-semibold">Monitoring Mode</h3>
+                        <p class="text-sm opacity-90">You are viewing this session as an examiner</p>
+                    </div>
+                </div>
+                <div class="flex gap-2">
+                    <a href="{% url 'proctoring:session_detail' session.id %}" class="btn btn-secondary">
+                        <i class="fas fa-chart-line"></i>
+                        View Analytics
+                    </a>
+                    <a href="{% url 'proctoring:dashboard' %}" class="btn btn-secondary">
+                        <i class="fas fa-arrow-left"></i>
+                        Back to Dashboard
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+    {% endif %}
+    
+    <div class="exam-content">
+        <!-- Question Area -->
+        <div class="question-area">
+            <div id="question-container">
+                <!-- Questions will be loaded here by JavaScript -->
+                <div style="padding: 2rem; text-align: center; color: #666;">
+                    <i class="fas fa-spinner fa-spin" style="font-size: 2rem; margin-bottom: 1rem;"></i>
+                    <p>Loading questions...</p>
+                </div>
+            </div>
+            
+            <!-- Navigation Controls -->
+            <div class="navigation-controls">
+                <button id="prev-btn" class="nav-btn prev" onclick="previousQuestion()" disabled>
+                    <i class="fas fa-chevron-left"></i> Previous
+                </button>
+                
+                <div class="auto-save-indicator">
+                    <span class="save-status" id="save-status"></span>
+                    <span id="save-text">Auto-saved</span>
+                </div>
+                
+                <button id="next-btn" class="nav-btn next" onclick="nextQuestion()">
+                    Next <i class="fas fa-chevron-right"></i>
+                </button>
+            </div>
+        </div>
+        
+        <!-- Sidebar -->
+        <div class="sidebar">
+            <!-- Question Navigation -->
+            <div class="sidebar-card">
+                <h3 class="sidebar-title">Questions</h3>
+                <div id="question-nav" class="question-nav">
+                    <!-- Question navigation buttons will be generated by JavaScript -->
+                </div>
+                <div style="margin-top: 1rem; font-size: 0.875rem; color: #718096;">
+                    <div><span style="color: #48bb78;">●</span> Answered</div>
+                    <div><span style="color: #ed8936;">●</span> Flagged</div>
+                    <div><span style="color: #667eea;">●</span> Current</div>
+                </div>
+            </div>
+            
+            <!-- Exam Actions -->
+            <div class="sidebar-card">
+                <h3 class="sidebar-title">Actions</h3>
+                <div style="display: flex; flex-direction: column; gap: 0.75rem;">
+                    <button id="flag-btn" class="flag-btn" onclick="toggleFlag()">
+                        <i class="fas fa-flag"></i> Flag Question
+                    </button>
+                    <button class="nav-btn submit" onclick="submitExam()" style="width: 100%;">
+                        <i class="fas fa-paper-plane"></i> Submit Exam
+                    </button>
+                </div>
+            </div>
+            
+            <!-- Exam Info -->
+            <div class="sidebar-card">
+                <h3 class="sidebar-title">Exam Info</h3>
+                <div style="font-size: 0.875rem; color: #718096;">
+                    <div style="margin-bottom: 0.5rem;">
+                        <strong>Total Questions:</strong> {{ questions|length }}
+                    </div>
+                    <div style="margin-bottom: 0.5rem;">
+                        <strong>Total Marks:</strong> {{ exam.total_marks }}
+                    </div>
+                    <div>
+                        <strong>Passing Marks:</strong> {{ exam.passing_marks }}
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Hidden data for JavaScript -->
+<script type="application/json" id="exam-data">
+{
+    "session_id": {{ session.id }},
+    "exam_id": {{ exam.id }},
+    "time_remaining": {{ time_remaining_seconds }},
+    "questions": [
+        {% for question in questions %}
+        {
+            "id": {{ question.id }},
+            "order": {{ question.order }},
+            "title": "{{ question.title|escapejs }}",
+            "content": "{{ question.content|escapejs }}",
+            "points": {{ question.points }},
+            "type": "{{ question.question_type }}"{% if question.question_type == 'mcq' and question.mcq_details %},
+            "options": [
+                {% for option in question.mcq_details.options.all %}
+                {
+                    "id": {{ option.id }},
+                    "content": "{{ option.content|escapejs }}",
+                    "order": {{ option.order }}
+                }{% if not forloop.last %},{% endif %}
+                {% endfor %}
+            ]{% endif %}{% if question.question_type == 'descriptive' and question.descriptive_details %},
+            "word_limit": {% if question.descriptive_details.word_limit %}{{ question.descriptive_details.word_limit }}{% else %}null{% endif %}{% endif %}
+        }{% if not forloop.last %},{% endif %}
+        {% endfor %}
+    ]
+}
+</script>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+// Global variables
+let examData = {};
+let currentQuestionIndex = 0;
+let answers = {};
+let flaggedQuestions = new Set();
+let timeRemaining = 0;
+let timerInterval = null;
+let autoSaveTimeout = null;
+
+// Initialize exam
+document.addEventListener('DOMContentLoaded', function() {
+    try {
+        // Load exam data
+        examData = JSON.parse(document.getElementById('exam-data').textContent);
+        console.log('Exam data loaded:', examData);
+        timeRemaining = examData.time_remaining;
+        
+        // Check if we have questions
+        if (!examData.questions || examData.questions.length === 0) {
+            document.getElementById('question-container').innerHTML = `
+                <div style="padding: 2rem; text-align: center; color: #e53e3e;">
+                    <i class="fas fa-exclamation-triangle" style="font-size: 2rem; margin-bottom: 1rem;"></i>
+                    <p>No questions found for this exam.</p>
+                </div>
+            `;
+            return;
+        }
+        
+        // Initialize UI
+        generateQuestionNavigation();
+        loadQuestion(0);
+        startTimer();
+    } catch (error) {
+        console.error('Failed to initialize exam:', error);
+        document.getElementById('question-container').innerHTML = `
+            <div style="padding: 2rem; text-align: center; color: #e53e3e;">
+                <i class="fas fa-exclamation-triangle" style="font-size: 2rem; margin-bottom: 1rem;"></i>
+                <p>Error loading exam: ${error.message}</p>
+            </div>
+        `;
+    }
+    
+    // Prevent page refresh/close without warning
+    window.addEventListener('beforeunload', function(e) {
+        e.preventDefault();
+        e.returnValue = 'Are you sure you want to leave? Your progress will be lost.';
+    });
+});
+
+// Timer functions
+function startTimer() {
+    updateTimerDisplay();
+    timerInterval = setInterval(function() {
+        timeRemaining--;
+        updateTimerDisplay();
+        
+        if (timeRemaining <= 0) {
+            clearInterval(timerInterval);
+            autoSubmitExam();
+        } else if (timeRemaining <= 300) { // 5 minutes
+            document.getElementById('timer').className = 'timer warning';
+        } else if (timeRemaining <= 60) { // 1 minute
+            document.getElementById('timer').className = 'timer danger';
+        }
+    }, 1000);
+}
+
+function updateTimerDisplay() {
+    const hours = Math.floor(timeRemaining / 3600);
+    const minutes = Math.floor((timeRemaining % 3600) / 60);
+    const seconds = timeRemaining % 60;
+    
+    let display = '';
+    if (hours > 0) {
+        display = `${hours}:${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')}`;
+    } else {
+        display = `${minutes}:${seconds.toString().padStart(2, '0')}`;
+    }
+    
+    document.getElementById('timer').textContent = display;
+}
+
+// Question navigation
+function generateQuestionNavigation() {
+    const nav = document.getElementById('question-nav');
+    nav.innerHTML = '';
+    
+    examData.questions.forEach((question, index) => {
+        const btn = document.createElement('button');
+        btn.className = 'question-nav-btn';
+        btn.textContent = index + 1;
+        btn.onclick = () => loadQuestion(index);
+        nav.appendChild(btn);
+    });
+    
+    updateQuestionNavigation();
+}
+
+function updateQuestionNavigation() {
+    const buttons = document.querySelectorAll('.question-nav-btn');
+    buttons.forEach((btn, index) => {
+        btn.className = 'question-nav-btn';
+        
+        if (index === currentQuestionIndex) {
+            btn.classList.add('current');
+        } else if (answers[index] !== undefined) {
+            btn.classList.add('answered');
+        }
+        
+        if (flaggedQuestions.has(index)) {
+            btn.classList.add('flagged');
+        }
+    });
+}
+
+// Question loading
+function loadQuestion(index) {
+    console.log('Loading question:', index, 'Total questions:', examData.questions.length);
+    
+    if (index < 0 || index >= examData.questions.length) {
+        console.error('Invalid question index:', index);
+        return;
+    }
+    
+    // Save current answer before switching
+    saveCurrentAnswer();
+    
+    currentQuestionIndex = index;
+    const question = examData.questions[index];
+    console.log('Question data:', question);
+    
+    // Update question number display
+    document.getElementById('current-question-num').textContent = index + 1;
+    
+    // Generate question HTML
+    let questionHTML = `
+        <div class="question-header">
+            <div class="question-number">Question ${index + 1}</div>
+            <div class="question-points">${question.points} points</div>
+        </div>
+        <div class="question-content">${question.content}</div>
+    `;
+    
+    if (question.type === 'mcq') {
+        questionHTML += '<div class="question-options">';
+        question.options.forEach((option, optionIndex) => {
+            const letter = String.fromCharCode(65 + optionIndex); // A, B, C, D
+            const isSelected = answers[index] === option.id.toString();
+            
+            questionHTML += `
+                <div class="option-item ${isSelected ? 'selected' : ''}" onclick="selectOption(${option.id})">
+                    <input type="radio" name="question-${question.id}" value="${option.id}" 
+                           class="option-radio" ${isSelected ? 'checked' : ''}>
+                    <div class="option-letter">${letter}</div>
+                    <div class="option-text">${option.content}</div>
+                </div>
+            `;
+        });
+        questionHTML += '</div>';
+    } else if (question.type === 'descriptive') {
+        const savedAnswer = answers[index] || '';
+        questionHTML += `
+            <textarea class="descriptive-answer" 
+                      placeholder="Enter your answer here..." 
+                      oninput="updateWordCount(this)">${savedAnswer}</textarea>
+        `;
+        if (question.word_limit) {
+            questionHTML += `<div class="word-count">0 / ${question.word_limit} words</div>`;
+        }
+    }
+    
+    document.getElementById('question-container').innerHTML = questionHTML;
+    
+    // Update navigation buttons
+    document.getElementById('prev-btn').disabled = index === 0;
+    const nextBtn = document.getElementById('next-btn');
+    if (index === examData.questions.length - 1) {
+        nextBtn.textContent = 'Review';
+        nextBtn.innerHTML = 'Review <i class="fas fa-eye"></i>';
+    } else {
+        nextBtn.innerHTML = 'Next <i class="fas fa-chevron-right"></i>';
+    }
+    
+    // Update flag button
+    const flagBtn = document.getElementById('flag-btn');
+    if (flaggedQuestions.has(index)) {
+        flagBtn.classList.add('flagged');
+        flagBtn.innerHTML = '<i class="fas fa-flag"></i> Unflag Question';
+    } else {
+        flagBtn.classList.remove('flagged');
+        flagBtn.innerHTML = '<i class="fas fa-flag"></i> Flag Question';
+    }
+    
+    updateQuestionNavigation();
+    
+    // Update word count for descriptive questions
+    if (question.type === 'descriptive') {
+        const textarea = document.querySelector('.descriptive-answer');
+        if (textarea) {
+            updateWordCount(textarea);
+        }
+    }
+}
+
+// Answer handling
+function selectOption(optionId) {
+    answers[currentQuestionIndex] = optionId.toString();
+    
+    // Update UI
+    document.querySelectorAll('.option-item').forEach(item => {
+        item.classList.remove('selected');
+    });
+    
+    const selectedItem = document.querySelector(`input[value="${optionId}"]`).closest('.option-item');
+    selectedItem.classList.add('selected');
+    
+    // Auto-save
+    scheduleAutoSave();
+    updateQuestionNavigation();
+}
+
+function saveCurrentAnswer() {
+    const question = examData.questions[currentQuestionIndex];
+    
+    if (question.type === 'mcq') {
+        const selected = document.querySelector('input[type="radio"]:checked');
+        if (selected) {
+            answers[currentQuestionIndex] = selected.value;
+        }
+    } else if (question.type === 'descriptive') {
+        const textarea = document.querySelector('.descriptive-answer');
+        if (textarea) {
+            answers[currentQuestionIndex] = textarea.value;
+        }
+    }
+}
+
+function scheduleAutoSave() {
+    clearTimeout(autoSaveTimeout);
+    
+    // Show saving status
+    document.getElementById('save-status').className = 'save-status saving';
+    document.getElementById('save-text').textContent = 'Saving...';
+    
+    autoSaveTimeout = setTimeout(() => {
+        // Simulate API call to save answers
+        console.log('Auto-saving answers:', answers);
+        
+        // Show saved status
+        document.getElementById('save-status').className = 'save-status';
+        document.getElementById('save-text').textContent = 'Auto-saved';
+    }, 1000);
+}
+
+// Navigation functions
+function previousQuestion() {
+    if (currentQuestionIndex > 0) {
+        loadQuestion(currentQuestionIndex - 1);
+    }
+}
+
+function nextQuestion() {
+    if (currentQuestionIndex < examData.questions.length - 1) {
+        loadQuestion(currentQuestionIndex + 1);
+    } else {
+        showReviewScreen();
+    }
+}
+
+function toggleFlag() {
+    if (flaggedQuestions.has(currentQuestionIndex)) {
+        flaggedQuestions.delete(currentQuestionIndex);
+    } else {
+        flaggedQuestions.add(currentQuestionIndex);
+    }
+    
+    // Update flag button
+    const flagBtn = document.getElementById('flag-btn');
+    if (flaggedQuestions.has(currentQuestionIndex)) {
+        flagBtn.classList.add('flagged');
+        flagBtn.innerHTML = '<i class="fas fa-flag"></i> Unflag Question';
+    } else {
+        flagBtn.classList.remove('flagged');
+        flagBtn.innerHTML = '<i class="fas fa-flag"></i> Flag Question';
+    }
+    
+    updateQuestionNavigation();
+}
+
+// Word count for descriptive questions
+function updateWordCount(textarea) {
+    const words = textarea.value.trim().split(/\s+/).filter(word => word.length > 0);
+    const wordCount = words.length;
+    
+    const wordCountDiv = document.querySelector('.word-count');
+    if (wordCountDiv) {
+        const limit = examData.questions[currentQuestionIndex].word_limit;
+        wordCountDiv.textContent = `${wordCount}${limit ? ' / ' + limit : ''} words`;
+        
+        if (limit && wordCount > limit) {
+            wordCountDiv.style.color = '#e53e3e';
+        } else {
+            wordCountDiv.style.color = '#718096';
+        }
+    }
+    
+    // Save answer
+    answers[currentQuestionIndex] = textarea.value;
+    scheduleAutoSave();
+    updateQuestionNavigation();
+}
+
+// Exam submission
+function showReviewScreen() {
+    // Implementation for review screen
+    alert('Review screen would be shown here. For now, you can submit the exam.');
+}
+
+function submitExam() {
+    if (confirm('Are you sure you want to submit your exam? You cannot change your answers after submission.')) {
+        saveCurrentAnswer();
+        
+        // Clear timer
+        clearInterval(timerInterval);
+        
+        // Submit to server
+        console.log('Submitting exam with answers:', answers);
+        
+        // Show loading
+        document.body.innerHTML = `
+            <div style="display: flex; justify-content: center; align-items: center; height: 100vh; flex-direction: column;">
+                <div style="font-size: 2rem; margin-bottom: 1rem;">
+                    <i class="fas fa-spinner fa-spin"></i>
+                </div>
+                <h2>Submitting your exam...</h2>
+                <p>Please wait while we process your answers.</p>
+            </div>
+        `;
+        
+        // Simulate submission delay
+        setTimeout(() => {
+            alert('Exam submitted successfully!');
+            window.location.href = '/exams/';
+        }, 2000);
+    }
+}
+
+function autoSubmitExam() {
+    alert('Time is up! Your exam will be automatically submitted.');
+    submitExam();
+}
+
+// Basic Proctoring Functionality
+class BasicProctoring {
+    constructor(sessionId) {
+        this.sessionId = sessionId;
+        this.videoStream = null;
+        this.audioStream = null;
+        this.isMonitoring = false;
+        this.violations = [];
+        
+        this.initializeProctoring();
+    }
+    
+    async initializeProctoring() {
+        try {
+            console.log('Initializing proctoring for session:', this.sessionId);
+            
+            // Request camera and microphone permissions
+            await this.requestMediaPermissions();
+            
+            // Start monitoring
+            this.startMonitoring();
+            
+            // Add event listeners
+            this.addEventListeners();
+            
+            console.log('Proctoring initialized successfully');
+        } catch (error) {
+            console.error('Failed to initialize proctoring:', error);
+            this.handleProctoringError(error);
+        }
+    }
+    
+    async requestMediaPermissions() {
+        try {
+            // Request video and audio access
+            this.videoStream = await navigator.mediaDevices.getUserMedia({
+                video: { width: 640, height: 480 },
+                audio: true
+            });
+            
+            // Create hidden video element for monitoring
+            const videoElement = document.createElement('video');
+            videoElement.srcObject = this.videoStream;
+            videoElement.style.display = 'none';
+            videoElement.autoplay = true;
+            document.body.appendChild(videoElement);
+            
+            console.log('Media permissions granted');
+        } catch (error) {
+            console.error('Media permission denied:', error);
+            throw new Error('Camera and microphone access required for proctored exam');
+        }
+    }
+    
+    startMonitoring() {
+        this.isMonitoring = true;
+        
+        // Monitor tab visibility
+        this.monitorTabVisibility();
+        
+        // Monitor full screen
+        this.monitorFullScreen();
+        
+        // Monitor copy/paste
+        this.monitorCopyPaste();
+        
+        // Monitor right-click
+        this.monitorRightClick();
+        
+        console.log('Monitoring started');
+    }
+    
+    monitorTabVisibility() {
+        document.addEventListener('visibilitychange', () => {
+            if (document.hidden) {
+                this.logViolation('tab_switch', 'Student switched to another tab');
+            }
+        });
+        
+        window.addEventListener('blur', () => {
+            this.logViolation('window_blur', 'Student switched to another window');
+        });
+    }
+    
+    monitorFullScreen() {
+        document.addEventListener('fullscreenchange', () => {
+            if (!document.fullscreenElement) {
+                this.logViolation('exit_fullscreen', 'Student exited full screen mode');
+            }
+        });
+    }
+    
+    monitorCopyPaste() {
+        document.addEventListener('copy', (e) => {
+            e.preventDefault();
+            this.logViolation('copy_attempt', 'Student attempted to copy content');
+        });
+        
+        document.addEventListener('paste', (e) => {
+            e.preventDefault();
+            this.logViolation('paste_attempt', 'Student attempted to paste content');
+        });
+    }
+    
+    monitorRightClick() {
+        document.addEventListener('contextmenu', (e) => {
+            e.preventDefault();
+            this.logViolation('right_click', 'Student attempted right-click');
+        });
+    }
+    
+    addEventListeners() {
+        // Monitor keyboard shortcuts
+        document.addEventListener('keydown', (e) => {
+            // Block common shortcuts
+            if (e.ctrlKey || e.metaKey) {
+                if (['c', 'v', 'x', 'a', 's', 'p', 'f', 'r', 'u', 'i'].includes(e.key.toLowerCase())) {
+                    e.preventDefault();
+                    this.logViolation('keyboard_shortcut', `Blocked shortcut: ${e.key}`);
+                }
+            }
+            
+            // Block F12, F5, etc.
+            if (['F12', 'F5', 'F11'].includes(e.key)) {
+                e.preventDefault();
+                this.logViolation('function_key', `Blocked function key: ${e.key}`);
+            }
+        });
+    }
+    
+    logViolation(type, description) {
+        const violation = {
+            type: type,
+            description: description,
+            timestamp: new Date().toISOString(),
+            sessionId: this.sessionId
+        };
+        
+        this.violations.push(violation);
+        console.warn('Proctoring violation:', violation);
+        
+        // Show warning to student
+        this.showViolationWarning(description);
+        
+        // Send to server (simplified)
+        this.reportViolation(violation);
+    }
+    
+    showViolationWarning(message) {
+        // Create warning notification
+        const warning = document.createElement('div');
+        warning.style.cssText = `
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            background: #fed7d7;
+            border: 2px solid #fc8181;
+            color: #742a2a;
+            padding: 1rem;
+            border-radius: 8px;
+            z-index: 10000;
+            max-width: 300px;
+            font-weight: 600;
+        `;
+        warning.textContent = `⚠️ Proctoring Alert: ${message}`;
+        
+        document.body.appendChild(warning);
+        
+        // Remove after 5 seconds
+        setTimeout(() => {
+            if (warning.parentNode) {
+                warning.parentNode.removeChild(warning);
+            }
+        }, 5000);
+    }
+    
+    reportViolation(violation) {
+        // Send violation to server
+        fetch('/api/v1/proctoring/incidents/', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                'X-CSRFToken': document.querySelector('[name=csrfmiddlewaretoken]').value
+            },
+            body: JSON.stringify(violation)
+        }).catch(error => {
+            console.error('Failed to report violation:', error);
+        });
+    }
+    
+    handleProctoringError(error) {
+        const errorMessage = `Proctoring Error: ${error.message}. Please ensure camera and microphone access is granted.`;
+        alert(errorMessage);
+    }
+    
+    stopMonitoring() {
+        this.isMonitoring = false;
+        
+        if (this.videoStream) {
+            this.videoStream.getTracks().forEach(track => track.stop());
+        }
+        
+        console.log('Proctoring stopped');
+    }
+}
+
+// Initialize proctoring when page loads
+document.addEventListener('DOMContentLoaded', function() {
+    // Only initialize if exam requires proctoring
+    {% if exam.is_proctored %}
+    try {
+        window.proctoring = new BasicProctoring({{ session.id }});
+        
+        // Request full screen for proctored exams
+        document.documentElement.requestFullscreen().catch(err => {
+            console.log('Fullscreen request failed:', err);
+        });
+        
+    } catch (error) {
+        console.error('Proctoring initialization failed:', error);
+    }
+    {% endif %}
+});
+
+// Clean up when leaving page
+window.addEventListener('beforeunload', function() {
+    if (window.proctoring) {
+        window.proctoring.stopMonitoring();
+    }
+});
+</script>
+{% endblock %}

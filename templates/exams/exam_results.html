@@ -1,0 +1,288 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Exam Results - {{ block.super }}{% endblock %}
+
+{% block extra_css %}
+<style>
+    .results-container {
+        max-width: 800px;
+        margin: 2rem auto;
+        padding: 0 1rem;
+    }
+    
+    .results-header {
+        background: linear-gradient(135deg, #48bb78 0%, #38a169 100%);
+        color: white;
+        padding: 2rem;
+        border-radius: 12px;
+        text-align: center;
+        margin-bottom: 2rem;
+    }
+    
+    .results-header.failed {
+        background: linear-gradient(135deg, #f56565 0%, #e53e3e 100%);
+    }
+    
+    .score-circle {
+        width: 120px;
+        height: 120px;
+        border-radius: 50%;
+        background: rgba(255, 255, 255, 0.2);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        margin: 0 auto 1rem auto;
+        font-size: 2rem;
+        font-weight: bold;
+    }
+    
+    .results-summary {
+        background: white;
+        padding: 2rem;
+        border-radius: 12px;
+        box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+        margin-bottom: 2rem;
+    }
+    
+    .summary-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+        gap: 1.5rem;
+    }
+    
+    .summary-item {
+        text-align: center;
+        padding: 1rem;
+        background: #f7fafc;
+        border-radius: 8px;
+    }
+    
+    .summary-value {
+        font-size: 1.5rem;
+        font-weight: 600;
+        color: #2d3748;
+        margin-bottom: 0.5rem;
+    }
+    
+    .summary-label {
+        font-size: 0.875rem;
+        color: #718096;
+        text-transform: uppercase;
+        letter-spacing: 0.025em;
+    }
+    
+    .question-review {
+        background: white;
+        padding: 2rem;
+        border-radius: 12px;
+        box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+    }
+    
+    .question-item {
+        padding: 1.5rem;
+        border: 1px solid #e2e8f0;
+        border-radius: 8px;
+        margin-bottom: 1rem;
+    }
+    
+    .question-item.correct {
+        border-color: #48bb78;
+        background: #f0fff4;
+    }
+    
+    .question-item.incorrect {
+        border-color: #f56565;
+        background: #fffafa;
+    }
+    
+    .question-item.partial {
+        border-color: #ed8936;
+        background: #fffbf0;
+    }
+    
+    .question-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 1rem;
+    }
+    
+    .question-title {
+        font-weight: 600;
+        color: #2d3748;
+    }
+    
+    .question-score {
+        padding: 0.25rem 0.75rem;
+        border-radius: 9999px;
+        font-size: 0.875rem;
+        font-weight: 500;
+    }
+    
+    .question-score.correct {
+        background: #c6f6d5;
+        color: #2f855a;
+    }
+    
+    .question-score.incorrect {
+        background: #fed7d7;
+        color: #c53030;
+    }
+    
+    .question-score.partial {
+        background: #fef5e7;
+        color: #d69e2e;
+    }
+    
+    .answer-section {
+        margin-top: 1rem;
+        padding-top: 1rem;
+        border-top: 1px solid #e2e8f0;
+    }
+    
+    .answer-label {
+        font-size: 0.875rem;
+        font-weight: 600;
+        color: #4a5568;
+        margin-bottom: 0.5rem;
+    }
+    
+    .answer-content {
+        padding: 0.75rem;
+        background: #f7fafc;
+        border-radius: 6px;
+        margin-bottom: 1rem;
+    }
+    
+    .correct-answer {
+        border-left: 4px solid #48bb78;
+    }
+    
+    .user-answer {
+        border-left: 4px solid #667eea;
+    }
+    
+    .user-answer.incorrect {
+        border-left-color: #f56565;
+    }
+    
+    .actions {
+        text-align: center;
+        margin-top: 2rem;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="results-container">
+    <!-- Results Header -->
+    <div class="results-header {% if score < passing_score %}failed{% endif %}">
+        <div class="score-circle">
+            {{ score|floatformat:0 }}%
+        </div>
+        <h1>
+            {% if score >= passing_score %}
+                Congratulations! You Passed
+            {% else %}
+                Exam Not Passed
+            {% endif %}
+        </h1>
+        <p>{{ exam.title }}</p>
+    </div>
+    
+    <!-- Results Summary -->
+    <div class="results-summary">
+        <h2 style="margin-bottom: 1.5rem; text-align: center;">Exam Summary</h2>
+        <div class="summary-grid">
+            <div class="summary-item">
+                <div class="summary-value">{{ score|floatformat:1 }}%</div>
+                <div class="summary-label">Final Score</div>
+            </div>
+            <div class="summary-item">
+                <div class="summary-value">{{ correct_answers }}</div>
+                <div class="summary-label">Correct Answers</div>
+            </div>
+            <div class="summary-item">
+                <div class="summary-value">{{ total_questions }}</div>
+                <div class="summary-label">Total Questions</div>
+            </div>
+            <div class="summary-item">
+                <div class="summary-value">{{ time_taken }}</div>
+                <div class="summary-label">Time Taken</div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Question Review -->
+    <div class="question-review">
+        <h2 style="margin-bottom: 1.5rem;">Question Review</h2>
+        
+        {% for result in question_results %}
+        <div class="question-item {{ result.status }}">
+            <div class="question-header">
+                <div class="question-title">
+                    Question {{ forloop.counter }}: {{ result.question.title }}
+                </div>
+                <div class="question-score {{ result.status }}">
+                    {{ result.earned_points }}/{{ result.question.points }} points
+                </div>
+            </div>
+            
+            <div class="question-content">
+                {{ result.question.content|linebreaks }}
+            </div>
+            
+            <div class="answer-section">
+                {% if result.question.question_type == 'mcq' %}
+                    <div class="answer-label">Your Answer:</div>
+                    <div class="answer-content user-answer {% if result.status == 'incorrect' %}incorrect{% endif %}">
+                        {% if result.user_answer %}
+                            {{ result.user_answer_text }}
+                        {% else %}
+                            <em>No answer provided</em>
+                        {% endif %}
+                    </div>
+                    
+                    {% if result.status == 'incorrect' %}
+                    <div class="answer-label">Correct Answer:</div>
+                    <div class="answer-content correct-answer">
+                        {{ result.correct_answer_text }}
+                    </div>
+                    {% endif %}
+                    
+                {% elif result.question.question_type == 'descriptive' %}
+                    <div class="answer-label">Your Answer:</div>
+                    <div class="answer-content user-answer">
+                        {% if result.user_answer %}
+                            {{ result.user_answer|linebreaks }}
+                        {% else %}
+                            <em>No answer provided</em>
+                        {% endif %}
+                    </div>
+                    
+                    {% if result.feedback %}
+                    <div class="answer-label">Feedback:</div>
+                    <div class="answer-content">
+                        {{ result.feedback|linebreaks }}
+                    </div>
+                    {% endif %}
+                {% endif %}
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+    
+    <!-- Actions -->
+    <div class="actions">
+        <a href="{% url 'exams_web:exam_list' %}" class="btn btn-primary">
+            <i class="fas fa-list"></i>
+            Back to Exams
+        </a>
+        <a href="{% url 'exams_web:exam_detail' exam.id %}" class="btn btn-secondary">
+            <i class="fas fa-eye"></i>
+            View Exam Details
+        </a>
+    </div>
+</div>
+{% endblock %}

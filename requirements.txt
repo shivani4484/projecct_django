@@ -1,0 +1,10 @@
+# Core Django requirements for college project
+Django==5.2.7
+djangorestframework==3.15.2
+
+# Additional useful packages (optional)
+Pillow==10.4.0  # For image handling if needed
+python-decouple==3.8  # For environment variables
+
+# Development tools (optional)
+django-debug-toolbar==4.4.6  # For debugging during development

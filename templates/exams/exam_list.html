@@ -1,0 +1,1187 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Exams - {{ block.super }}{% endblock %}
+
+{% block extra_css %}
+<style>
+    /* Fix any opacity issues */
+    .container {
+        opacity: 1 !important;
+    }
+    
+    /* Enhanced page header */
+    .page-header {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        color: white;
+        padding: 3rem 2rem;
+        border-radius: 16px;
+        margin-bottom: 2rem;
+        position: relative;
+        overflow: hidden;
+        box-shadow: 0 8px 25px rgba(102, 126, 234, 0.2);
+    }
+    
+    .page-header::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        background: radial-gradient(circle at 20% 80%, rgba(255,255,255,0.1) 0%, transparent 50%), 
+                    radial-gradient(circle at 80% 20%, rgba(255,255,255,0.1) 0%, transparent 50%);
+        opacity: 0.6;
+    }
+    
+    .page-header-content {
+        position: relative;
+        z-index: 1;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 2rem;
+    }
+    
+    .header-info {
+        flex: 1;
+    }
+    
+    .header-title-section {
+        display: flex;
+        align-items: center;
+        gap: 1rem;
+        margin-bottom: 1rem;
+    }
+    
+    .header-icon {
+        background: rgba(255,255,255,0.2);
+        padding: 1rem;
+        border-radius: 50%;
+        backdrop-filter: blur(10px);
+    }
+    
+    .header-title {
+        font-size: 2.5rem;
+        font-weight: 800;
+        margin: 0;
+        text-shadow: 0 2px 4px rgba(0,0,0,0.1);
+    }
+    
+    .header-subtitle {
+        margin: 0;
+        opacity: 0.9;
+        font-size: 1.125rem;
+    }
+    
+    .header-features {
+        display: flex;
+        gap: 2rem;
+        margin-top: 1rem;
+        font-size: 0.875rem;
+        opacity: 0.8;
+    }
+    
+    .header-feature {
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+    }
+    
+    .header-actions {
+        display: flex;
+        gap: 1rem;
+        flex-wrap: wrap;
+    }
+    
+    .header-btn {
+        padding: 0.75rem 1.5rem;
+        border-radius: 8px;
+        text-decoration: none;
+        font-weight: 600;
+        transition: all 0.3s ease;
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+    }
+    
+    .header-btn-secondary {
+        background: rgba(255,255,255,0.2);
+        color: white;
+        border: 1px solid rgba(255,255,255,0.3);
+        backdrop-filter: blur(10px);
+    }
+    
+    .header-btn-secondary:hover {
+        background: rgba(255,255,255,0.3);
+        color: white;
+        text-decoration: none;
+    }
+    
+    .header-btn-primary {
+        background: white;
+        color: #667eea;
+        font-weight: 600;
+    }
+    
+    .header-btn-primary:hover {
+        background: #f7fafc;
+        color: #5a67d8;
+        text-decoration: none;
+        transform: translateY(-2px);
+        box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+    }
+    .exam-card {
+        transition: all 0.3s ease;
+        border: 1px solid #e2e8f0;
+        border-radius: 16px;
+        overflow: hidden;
+        background: white;
+        box-shadow: 0 4px 6px rgba(0,0,0,0.05);
+        position: relative;
+    }
+    
+    .exam-card::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        height: 4px;
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        opacity: 0;
+        transition: opacity 0.3s ease;
+    }
+    
+    .exam-card:hover {
+        transform: translateY(-8px);
+        box-shadow: 0 20px 40px rgba(0,0,0,0.1);
+        border-color: #667eea;
+    }
+    
+    .exam-card:hover::before {
+        opacity: 1;
+    }
+    
+    .exam-header {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        color: white;
+        padding: 1.5rem;
+    }
+    
+    .exam-title {
+        font-size: 1.25rem;
+        font-weight: 600;
+        margin: 0 0 0.5rem 0;
+    }
+    
+    .exam-meta {
+        display: flex;
+        gap: 1rem;
+        font-size: 0.875rem;
+        opacity: 0.9;
+    }
+    
+    .exam-body {
+        padding: 1.5rem;
+    }
+    
+    .exam-description {
+        color: #718096;
+        margin-bottom: 1rem;
+        display: -webkit-box;
+        -webkit-line-clamp: 3;
+        -webkit-box-orient: vertical;
+        overflow: hidden;
+    }
+    
+    .exam-stats {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(100px, 1fr));
+        gap: 1rem;
+        margin-bottom: 1.5rem;
+    }
+    
+    .stat-item {
+        text-align: center;
+        padding: 0.75rem;
+        background: #f7fafc;
+        border-radius: 8px;
+    }
+    
+    .stat-value {
+        font-size: 1.25rem;
+        font-weight: 600;
+        color: #2d3748;
+        display: block;
+    }
+    
+    .stat-label {
+        font-size: 0.75rem;
+        color: #718096;
+        text-transform: uppercase;
+        letter-spacing: 0.025em;
+    }
+    
+    .exam-badges {
+        display: flex;
+        gap: 0.5rem;
+        margin-bottom: 1rem;
+        flex-wrap: wrap;
+    }
+    
+    .badge {
+        padding: 0.25rem 0.75rem;
+        border-radius: 9999px;
+        font-size: 0.75rem;
+        font-weight: 500;
+        text-transform: uppercase;
+        letter-spacing: 0.025em;
+    }
+    
+    .badge-status-active {
+        background: #c6f6d5;
+        color: #2f855a;
+    }
+    
+    .badge-status-draft {
+        background: #fed7d7;
+        color: #c53030;
+    }
+    
+    .badge-status-scheduled {
+        background: #fef5e7;
+        color: #d69e2e;
+    }
+    
+    .badge-proctored {
+        background: #bee3f8;
+        color: #2b6cb0;
+    }
+    
+    .exam-actions {
+        display: flex;
+        gap: 0.75rem;
+        justify-content: flex-end;
+        margin-top: 1.5rem;
+        padding-top: 1.5rem;
+        border-top: 1px solid #f1f5f9;
+    }
+    
+    .exam-actions .btn {
+        padding: 0.75rem 1.25rem;
+        border-radius: 8px;
+        font-size: 0.875rem;
+        font-weight: 600;
+        text-decoration: none;
+        transition: all 0.3s ease;
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+        border: none;
+        cursor: pointer;
+        min-width: 120px;
+        justify-content: center;
+    }
+    
+    .exam-actions .btn-primary {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        color: white;
+        box-shadow: 0 2px 4px rgba(102, 126, 234, 0.3);
+    }
+    
+    .exam-actions .btn-primary:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 4px 12px rgba(102, 126, 234, 0.4);
+        text-decoration: none;
+        color: white;
+    }
+    
+    .exam-actions .btn-secondary {
+        background: white;
+        color: #667eea;
+        border: 2px solid #667eea;
+        box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
+    }
+    
+    .exam-actions .btn-secondary:hover {
+        background: #667eea;
+        color: white;
+        transform: translateY(-2px);
+        box-shadow: 0 4px 12px rgba(102, 126, 234, 0.3);
+        text-decoration: none;
+    }
+    
+    .exam-actions .btn-outline {
+        background: transparent;
+        color: #718096;
+        border: 2px solid #e2e8f0;
+    }
+    
+    .exam-actions .btn-outline:hover {
+        background: #f7fafc;
+        border-color: #cbd5e0;
+        color: #4a5568;
+        transform: translateY(-1px);
+        text-decoration: none;
+    }
+    
+    .exam-actions .btn:disabled {
+        opacity: 0.6;
+        cursor: not-allowed;
+        transform: none !important;
+        box-shadow: none !important;
+    }
+    
+    .exam-actions .btn:disabled:hover {
+        transform: none !important;
+        box-shadow: none !important;
+    }
+    
+    .exam-actions .btn i {
+        font-size: 0.875rem;
+    }
+    
+    .filters-section {
+        background: white;
+        padding: 2rem;
+        border-radius: 16px;
+        box-shadow: 0 4px 6px rgba(0,0,0,0.05);
+        margin-bottom: 2rem;
+        border: 1px solid #e2e8f0;
+        position: relative;
+        overflow: hidden;
+    }
+    
+    .filters-section::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        height: 4px;
+        background: linear-gradient(90deg, #667eea, #764ba2);
+        border-radius: 16px 16px 0 0;
+    }
+    
+    .filter-header {
+        display: flex;
+        align-items: center;
+        gap: 1rem;
+        margin-bottom: 1.5rem;
+        padding-bottom: 1rem;
+        border-bottom: 1px solid #f1f5f9;
+    }
+    
+    .filter-header i {
+        color: #667eea;
+        font-size: 1.25rem;
+    }
+    
+    .filter-header h3 {
+        margin: 0;
+        color: #2d3748;
+        font-weight: 600;
+        font-size: 1.125rem;
+    }
+    
+    .filter-row {
+        display: grid;
+        grid-template-columns: 2fr 1fr 1fr auto;
+        gap: 1.5rem;
+        align-items: end;
+    }
+    
+    /* Fix filter overlap issues */
+    .filter-row .form-group {
+        min-width: 0; /* Prevent overflow */
+    }
+    
+    .filter-row .form-control,
+    .filter-row .form-select {
+        min-width: 0;
+        width: 100%;
+    }
+    
+    @media (max-width: 1200px) {
+        .filter-row {
+            grid-template-columns: 1.5fr 1fr 1fr auto;
+            gap: 1rem;
+        }
+    }
+    
+    @media (max-width: 900px) {
+        .filter-row {
+            grid-template-columns: 1fr 1fr;
+            gap: 1rem;
+        }
+        
+        .filter-row .form-group:last-child {
+            grid-column: 1 / -1;
+            margin-top: 1rem;
+        }
+    }
+    
+    @media (max-width: 600px) {
+        .filter-row {
+            grid-template-columns: 1fr;
+            gap: 1rem;
+        }
+        
+        .filter-row .form-group:last-child {
+            grid-column: 1;
+            margin-top: 0;
+        }
+    }
+    
+    .form-search {
+        position: relative;
+    }
+    
+    .form-search .form-control {
+        padding-left: 3rem;
+        padding-right: 3rem;
+    }
+    
+    .form-search .search-icon {
+        position: absolute;
+        left: 1rem;
+        top: 50%;
+        transform: translateY(-50%);
+        color: #a0aec0;
+        z-index: 2;
+    }
+    
+    .form-search .clear-btn {
+        position: absolute;
+        right: 1rem;
+        top: 50%;
+        transform: translateY(-50%);
+        background: none;
+        border: none;
+        color: #a0aec0;
+        cursor: pointer;
+        padding: 0.25rem;
+        border-radius: 4px;
+        transition: all 0.2s ease;
+        z-index: 2;
+    }
+    
+    .form-search .clear-btn:hover {
+        background: #f7fafc;
+        color: #2d3748;
+    }
+    
+    /* Enhanced Form Styling for Filters */
+    .filters-section .form-control,
+    .filters-section .form-select {
+        width: 100%;
+        padding: 0.875rem 1rem;
+        font-size: 0.875rem;
+        line-height: 1.5;
+        color: #2d3748;
+        background: white;
+        border: 2px solid #e2e8f0;
+        border-radius: 8px;
+        transition: all 0.3s ease;
+        box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+    }
+    
+    .filters-section .form-control:hover,
+    .filters-section .form-select:hover {
+        border-color: #cbd5e0;
+        box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+    }
+    
+    .filters-section .form-control:focus,
+    .filters-section .form-select:focus {
+        outline: none;
+        border-color: #667eea;
+        box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1), 0 2px 4px rgba(0, 0, 0, 0.1);
+    }
+    
+    .filters-section .form-label {
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+        margin-bottom: 0.5rem;
+        font-weight: 600;
+        color: #374151;
+        font-size: 0.875rem;
+    }
+    
+    .filters-section .form-label i {
+        color: #667eea;
+        font-size: 1rem;
+    }
+    
+    .filters-section .form-search {
+        position: relative;
+    }
+    
+    .filters-section .form-search .form-control {
+        padding-left: 2.5rem;
+        padding-right: 2.5rem;
+    }
+    
+    .filters-section .form-search .search-icon {
+        position: absolute;
+        left: 0.75rem;
+        top: 50%;
+        transform: translateY(-50%);
+        color: #9ca3af;
+        z-index: 2;
+    }
+    
+    .filters-section .form-search .clear-btn {
+        position: absolute;
+        right: 0.75rem;
+        top: 50%;
+        transform: translateY(-50%);
+        background: none;
+        border: none;
+        color: #9ca3af;
+        cursor: pointer;
+        padding: 0.25rem;
+        border-radius: 4px;
+        transition: all 0.2s ease;
+        z-index: 2;
+    }
+    
+    .filters-section .form-search .clear-btn:hover {
+        background: #f3f4f6;
+        color: #374151;
+    }
+    
+    .filters-section .btn {
+        padding: 0.875rem 1.5rem;
+        font-size: 0.875rem;
+        font-weight: 600;
+        border-radius: 8px;
+        transition: all 0.3s ease;
+        border: none;
+        cursor: pointer;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 0.5rem;
+    }
+    
+    .filters-section .btn-primary {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        color: white;
+        box-shadow: 0 2px 4px rgba(102, 126, 234, 0.3);
+    }
+    
+    .filters-section .btn-primary:hover {
+        transform: translateY(-1px);
+        box-shadow: 0 4px 8px rgba(102, 126, 234, 0.4);
+    }
+    
+    .filters-section .btn-secondary {
+        background: #f3f4f6;
+        color: #374151;
+        border: 1px solid #d1d5db;
+    }
+    
+    .filters-section .btn-secondary:hover {
+        background: #e5e7eb;
+        border-color: #9ca3af;
+    }
+    
+    .empty-state {
+        text-align: center;
+        padding: 4rem 2rem;
+        color: #718096;
+    }
+    
+    .empty-state i {
+        font-size: 4rem;
+        margin-bottom: 1rem;
+        opacity: 0.5;
+    }
+    
+    /* Floating Action Button */
+    .fab {
+        position: fixed;
+        bottom: 2rem;
+        right: 2rem;
+        width: 60px;
+        height: 60px;
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: white;
+        text-decoration: none;
+        box-shadow: 0 8px 25px rgba(102, 126, 234, 0.3);
+        transition: all 0.3s ease;
+        z-index: 1000;
+    }
+    
+    .fab:hover {
+        transform: scale(1.1);
+        box-shadow: 0 12px 35px rgba(102, 126, 234, 0.4);
+        text-decoration: none;
+        color: white;
+    }
+    
+    .fab i {
+        font-size: 1.5rem;
+    }
+    
+    /* Enhanced Grid Layout */
+    .exams-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(350px, 1fr));
+        gap: 2rem;
+        margin-bottom: 3rem;
+    }
+    
+    /* Loading State */
+    .loading-skeleton {
+        background: linear-gradient(90deg, #f0f0f0 25%, #e0e0e0 50%, #f0f0f0 75%);
+        background-size: 200% 100%;
+        animation: loading 1.5s infinite;
+    }
+    
+    @keyframes loading {
+        0% { background-position: 200% 0; }
+        100% { background-position: -200% 0; }
+    }
+    
+    /* Improved Responsive Design */
+    @media (max-width: 1024px) {
+        .exams-grid {
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 1.5rem;
+        }
+        
+        .page-header-content {
+            flex-direction: column;
+            text-align: center;
+            gap: 1.5rem;
+        }
+        
+        .header-title {
+            font-size: 2rem;
+        }
+    }
+    
+    @media (max-width: 768px) {
+        .page-header {
+            padding: 2rem 1.5rem;
+        }
+        
+        .header-title-section {
+            flex-direction: column;
+            text-align: center;
+            gap: 1rem;
+        }
+        
+        .header-title {
+            font-size: 1.75rem;
+        }
+        
+        .header-features {
+            flex-direction: column;
+            gap: 1rem;
+            text-align: center;
+        }
+        
+        .header-actions {
+            width: 100%;
+            justify-content: center;
+        }
+        
+        .header-btn {
+            flex: 1;
+            justify-content: center;
+            min-width: 120px;
+        }
+        .filter-row {
+            grid-template-columns: 1fr;
+            gap: 1rem;
+        }
+        
+        .exams-grid {
+            grid-template-columns: 1fr;
+            gap: 1rem;
+        }
+        
+        .exam-meta {
+            flex-direction: column;
+            gap: 0.5rem;
+        }
+        
+        .exam-stats {
+            grid-template-columns: repeat(2, 1fr);
+        }
+        
+        .fab {
+            bottom: 1rem;
+            right: 1rem;
+            width: 50px;
+            height: 50px;
+        }
+        
+        .fab i {
+            font-size: 1.25rem;
+        }
+        
+        .filters-section {
+            padding: 1.5rem;
+        }
+        
+        .filters-section .form-control,
+        .filters-section .form-select,
+        .filters-section .btn {
+            padding: 1rem;
+            font-size: 1rem;
+        }
+        
+        .exam-actions {
+            flex-direction: column;
+            gap: 0.75rem;
+        }
+        
+        .exam-actions .btn {
+            width: 100%;
+            justify-content: center;
+        }
+        
+        .exam-card {
+            margin-bottom: 1rem;
+        }
+    }
+    
+    @media (max-width: 480px) {
+        .exam-actions {
+            flex-direction: column;
+            gap: 0.75rem;
+        }
+        
+        .exam-actions .btn {
+            width: 100%;
+            justify-content: center;
+        }
+        
+        .exam-stats {
+            grid-template-columns: 1fr;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container">
+    <!-- Enhanced Page Header -->
+    <div class="page-header">
+        <div class="page-header-content">
+            <div class="header-info">
+                <div class="header-title-section">
+                    <div class="header-icon">
+                        <i class="fas fa-{% if user.role == 'candidate' %}list-alt{% elif user.role == 'examiner' %}edit{% else %}cogs{% endif %}" style="font-size: 1.5rem;"></i>
+                    </div>
+                    <h1 class="header-title">
+                        {% if user.role == 'candidate' %}
+                            Available Exams
+                        {% elif user.role == 'examiner' %}
+                            My Exams
+                        {% else %}
+                            All Exams
+                        {% endif %}
+                    </h1>
+                </div>
+                
+                <p class="header-subtitle">
+                    {% if total_count %}
+                        Showing {{ page_obj.start_index }}-{{ page_obj.end_index }} of {{ total_count }} exams
+                    {% else %}
+                        No exams found matching your criteria
+                    {% endif %}
+                </p>
+                
+                <div class="header-features">
+                    <div class="header-feature">
+                        <i class="fas fa-shield-alt"></i>
+                        <span>Secure Platform</span>
+                    </div>
+                    <div class="header-feature">
+                        <i class="fas fa-video"></i>
+                        <span>Proctored Exams</span>
+                    </div>
+                    <div class="header-feature">
+                        <i class="fas fa-clock"></i>
+                        <span>Real-time Monitoring</span>
+                    </div>
+                </div>
+            </div>
+            
+            {% if user.role in 'examiner,admin' %}
+            <div class="header-actions">
+                <a href="{% url 'exams_web:exam_dashboard' %}" class="header-btn header-btn-secondary">
+                    <i class="fas fa-chart-line"></i>
+                    Dashboard
+                </a>
+                <a href="{% url 'exams_web:exam_create' %}" class="header-btn header-btn-primary">
+                    <i class="fas fa-plus"></i>
+                    Create Exam
+                </a>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+    
+    <!-- Enhanced Filters Section -->
+    <div class="filters-section">
+        <div class="filter-header">
+            <i class="fas fa-filter"></i>
+            <h3>Filter & Search</h3>
+        </div>
+        
+        <form method="get" class="filter-row">
+            <div class="form-group" style="margin-bottom: 0;">
+                <label class="form-label" style="margin-bottom: 0.5rem;">
+                    <i class="fas fa-search"></i>
+                    Search Exams
+                </label>
+                <div class="form-search">
+                    <input type="text" name="search" class="form-control" 
+                           placeholder="Search by title, description, or creator..." 
+                           value="{{ current_filters.search }}">
+                    <i class="fas fa-search search-icon"></i>
+                    {% if current_filters.search %}
+                    <button type="button" class="clear-btn" onclick="this.previousElementSibling.previousElementSibling.value=''; this.closest('form').submit();">
+                        <i class="fas fa-times"></i>
+                    </button>
+                    {% endif %}
+                </div>
+            </div>
+            
+            <div class="form-group" style="margin-bottom: 0;">
+                <label class="form-label" style="margin-bottom: 0.5rem;">
+                    <i class="fas fa-flag"></i>
+                    Status
+                </label>
+                <select name="status" class="form-select">
+                    <option value="">All Status</option>
+                    {% for value, label in status_choices %}
+                    <option value="{{ value }}" {% if current_filters.status == value %}selected{% endif %}>
+                        {{ label }}
+                    </option>
+                    {% endfor %}
+                </select>
+            </div>
+            
+            <div class="form-group" style="margin-bottom: 0;">
+                <label class="form-label" style="margin-bottom: 0.5rem;">
+                    <i class="fas fa-video"></i>
+                    Proctoring
+                </label>
+                <select name="proctored" class="form-select">
+                    <option value="">All Types</option>
+                    <option value="true" {% if current_filters.proctored == 'true' %}selected{% endif %}>
+                        Proctored
+                    </option>
+                    <option value="false" {% if current_filters.proctored == 'false' %}selected{% endif %}>
+                        Non-Proctored
+                    </option>
+                </select>
+            </div>
+            
+            <div class="form-group" style="margin-bottom: 0;">
+                <label class="form-label" style="margin-bottom: 0.5rem; opacity: 0;">Filter</label>
+                <button type="submit" class="btn btn-primary" style="width: 100%; justify-content: center;">
+                    <i class="fas fa-search"></i>
+                    Apply Filters
+                </button>
+            </div>
+        </form>
+        
+        {% if current_filters.search or current_filters.status or current_filters.proctored %}
+        <div style="margin-top: 1rem; padding-top: 1rem; border-top: 1px solid #e2e8f0;">
+            <div style="display: flex; align-items: center; justify-content: space-between;">
+                <div style="display: flex; align-items: center; gap: 0.5rem; flex-wrap: wrap;">
+                    <span style="color: #718096; font-size: 0.875rem;">Active filters:</span>
+                    {% if current_filters.search %}
+                    <span class="badge" style="background: #e6fffa; color: #2d3748; border: 1px solid #38b2ac;">
+                        Search: "{{ current_filters.search }}"
+                    </span>
+                    {% endif %}
+                    {% if current_filters.status %}
+                    <span class="badge" style="background: #fef5e7; color: #2d3748; border: 1px solid #ed8936;">
+                        Status: {{ current_filters.status|title }}
+                    </span>
+                    {% endif %}
+                    {% if current_filters.proctored %}
+                    <span class="badge" style="background: #bee3f8; color: #2d3748; border: 1px solid #3182ce;">
+                        Proctoring: {% if current_filters.proctored == 'true' %}Yes{% else %}No{% endif %}
+                    </span>
+                    {% endif %}
+                </div>
+                <a href="{% url 'exams_web:exam_list' %}" class="btn btn-secondary btn-sm">
+                    <i class="fas fa-times"></i>
+                    Clear All
+                </a>
+            </div>
+        </div>
+        {% endif %}
+    </div>
+    
+    <!-- Exam Grid -->
+    {% if page_obj %}
+    <div class="exams-grid">
+        {% for exam in page_obj %}
+        <div class="exam-card">
+            <div class="exam-header">
+                <h3 class="exam-title">{{ exam.title }}</h3>
+                <div class="exam-meta">
+                    <span><i class="fas fa-user"></i> {{ exam.created_by.get_full_name|default:exam.created_by.username }}</span>
+                    <span><i class="fas fa-clock"></i> {{ exam.duration_minutes }} min</span>
+                    <span><i class="fas fa-calendar"></i> {{ exam.created_at|date:"M d, Y" }}</span>
+                </div>
+            </div>
+            
+            <div class="exam-body">
+                {% if exam.description %}
+                <p class="exam-description">{{ exam.description }}</p>
+                {% endif %}
+                
+                <div class="exam-stats">
+                    <div class="stat-item">
+                        <span class="stat-value">{{ exam.question_count }}</span>
+                        <span class="stat-label">Questions</span>
+                    </div>
+                    <div class="stat-item">
+                        <span class="stat-value">{{ exam.total_marks|floatformat:0 }}</span>
+                        <span class="stat-label">Marks</span>
+                    </div>
+                    <div class="stat-item">
+                        <span class="stat-value">{{ exam.session_count }}</span>
+                        <span class="stat-label">Sessions</span>
+                    </div>
+                </div>
+                
+                <div class="exam-badges">
+                    <span class="badge badge-status-{{ exam.status }}">
+                        {{ exam.get_status_display }}
+                    </span>
+                    {% if exam.is_proctored %}
+                    <span class="badge badge-proctored">
+                        <i class="fas fa-video"></i> Proctored
+                    </span>
+                    {% endif %}
+                </div>
+                
+                <div class="exam-actions">
+                    {% if user.role == 'candidate' %}
+                        {% if exam.is_active %}
+                        <a href="{% url 'exams_web:exam_take' exam.id %}" class="btn btn-primary">
+                            <i class="fas fa-play-circle"></i>
+                            Take Exam
+                        </a>
+                        <a href="{% url 'exams_web:exam_detail' exam.id %}" class="btn btn-outline">
+                            <i class="fas fa-info-circle"></i>
+                            Details
+                        </a>
+                        {% else %}
+                        <button class="btn btn-outline" disabled title="Exam not currently available">
+                            <i class="fas fa-clock"></i>
+                            Not Available
+                        </button>
+                        {% endif %}
+                    {% elif user.role == 'examiner' %}
+                        {% if exam.created_by == user %}
+                        <a href="{% url 'exams_web:exam_detail' exam.id %}" class="btn btn-secondary">
+                            <i class="fas fa-eye"></i>
+                            View Details
+                        </a>
+                        <a href="#" class="btn btn-outline">
+                            <i class="fas fa-edit"></i>
+                            Edit
+                        </a>
+                        {% else %}
+                        <button class="btn btn-outline" disabled title="You can only view your own exams">
+                            <i class="fas fa-lock"></i>
+                            Restricted
+                        </button>
+                        {% endif %}
+                    {% elif user.role == 'admin' %}
+                        <a href="{% url 'exams_web:exam_detail' exam.id %}" class="btn btn-secondary">
+                            <i class="fas fa-eye"></i>
+                            View Details
+                        </a>
+                        <a href="#" class="btn btn-outline">
+                            <i class="fas fa-edit"></i>
+                            Edit
+                        </a>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+    
+    <!-- Pagination -->
+    {% if page_obj.has_other_pages %}
+    <div class="flex justify-center mt-8">
+        <nav class="flex items-center gap-2">
+            {% if page_obj.has_previous %}
+            <a href="?page=1{% if current_filters.search %}&search={{ current_filters.search }}{% endif %}{% if current_filters.status %}&status={{ current_filters.status }}{% endif %}{% if current_filters.proctored %}&proctored={{ current_filters.proctored }}{% endif %}" 
+               class="btn btn-secondary btn-sm">
+                <i class="fas fa-angle-double-left"></i>
+            </a>
+            <a href="?page={{ page_obj.previous_page_number }}{% if current_filters.search %}&search={{ current_filters.search }}{% endif %}{% if current_filters.status %}&status={{ current_filters.status }}{% endif %}{% if current_filters.proctored %}&proctored={{ current_filters.proctored }}{% endif %}" 
+               class="btn btn-secondary btn-sm">
+                <i class="fas fa-angle-left"></i>
+            </a>
+            {% endif %}
+            
+            <span class="px-4 py-2 text-gray-600">
+                Page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }}
+            </span>
+            
+            {% if page_obj.has_next %}
+            <a href="?page={{ page_obj.next_page_number }}{% if current_filters.search %}&search={{ current_filters.search }}{% endif %}{% if current_filters.status %}&status={{ current_filters.status }}{% endif %}{% if current_filters.proctored %}&proctored={{ current_filters.proctored }}{% endif %}" 
+               class="btn btn-secondary btn-sm">
+                <i class="fas fa-angle-right"></i>
+            </a>
+            <a href="?page={{ page_obj.paginator.num_pages }}{% if current_filters.search %}&search={{ current_filters.search }}{% endif %}{% if current_filters.status %}&status={{ current_filters.status }}{% endif %}{% if current_filters.proctored %}&proctored={{ current_filters.proctored }}{% endif %}" 
+               class="btn btn-secondary btn-sm">
+                <i class="fas fa-angle-double-right"></i>
+            </a>
+            {% endif %}
+        </nav>
+    </div>
+    {% endif %}
+    
+    {% else %}
+    <!-- Empty State -->
+    <div class="empty-state">
+        <i class="fas fa-clipboard-list"></i>
+        <h3 class="text-xl font-semibold mb-2">No Exams Found</h3>
+        <p class="mb-4">
+            {% if current_filters.search or current_filters.status or current_filters.proctored %}
+                No exams match your current filters. Try adjusting your search criteria.
+            {% elif user.role == 'candidate' %}
+                There are no available exams at the moment. Check back later.
+            {% elif user.role == 'examiner' %}
+                You haven't created any exams yet. Create your first exam to get started.
+            {% else %}
+                No exams have been created yet.
+            {% endif %}
+        </p>
+        
+        {% if user.role in 'examiner,admin' %}
+        <a href="{% url 'exams_web:exam_create' %}" class="btn btn-primary">
+            <i class="fas fa-plus"></i>
+            Create Your First Exam
+        </a>
+        {% endif %}
+    </div>
+    {% endif %}
+</div>
+
+<!-- Floating Action Button for Examiners/Admins -->
+{% if user.role in 'examiner,admin' %}
+<a href="{% url 'exams_web:exam_create' %}" class="fab" title="Create New Exam">
+    <i class="fas fa-plus"></i>
+</a>
+{% endif %}
+{% endblock %}
+
+{% block extra_js %}
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const filterForm = document.querySelector('.filters-section form');
+    const selects = filterForm.querySelectorAll('select');
+    const searchInput = filterForm.querySelector('input[name="search"]');
+    
+    // Auto-submit form on filter change
+    selects.forEach(select => {
+        select.addEventListener('change', function() {
+            showLoadingState();
+            filterForm.submit();
+        });
+    });
+    
+    // Debounced search
+    let searchTimeout;
+    if (searchInput) {
+        searchInput.addEventListener('input', function() {
+            clearTimeout(searchTimeout);
+            searchTimeout = setTimeout(() => {
+                if (this.value.length >= 3 || this.value.length === 0) {
+                    showLoadingState();
+                    filterForm.submit();
+                }
+            }, 500);
+        });
+    }
+    
+    // Show loading state
+    function showLoadingState() {
+        const examCards = document.querySelectorAll('.exam-card');
+        examCards.forEach(card => {
+            card.style.opacity = '0.6';
+            card.style.pointerEvents = 'none';
+        });
+        
+        // Add loading indicator
+        const submitBtn = filterForm.querySelector('button[type="submit"]');
+        if (submitBtn) {
+            const originalText = submitBtn.innerHTML;
+            submitBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Filtering...';
+            submitBtn.disabled = true;
+        }
+    }
+    
+    // Animate exam cards on load
+    const examCards = document.querySelectorAll('.exam-card');
+    examCards.forEach((card, index) => {
+        card.style.opacity = '0';
+        card.style.transform = 'translateY(20px)';
+        
+        setTimeout(() => {
+            card.style.transition = 'all 0.5s ease';
+            card.style.opacity = '1';
+            card.style.transform = 'translateY(0)';
+        }, index * 100);
+    });
+    
+    // Enhanced card interactions
+    examCards.forEach(card => {
+        card.addEventListener('mouseenter', function() {
+            this.style.transform = 'translateY(-8px) scale(1.02)';
+        });
+        
+        card.addEventListener('mouseleave', function() {
+            this.style.transform = 'translateY(0) scale(1)';
+        });
+    });
+    
+    // Keyboard shortcuts
+    document.addEventListener('keydown', function(e) {
+        // Focus search on Ctrl+F or Cmd+F
+        if ((e.ctrlKey || e.metaKey) && e.key === 'f') {
+            e.preventDefault();
+            if (searchInput) {
+                searchInput.focus();
+                searchInput.select();
+            }
+        }
+        
+        // Clear filters on Escape
+        if (e.key === 'Escape') {
+            const clearBtn = document.querySelector('a[href*="exam_list"]');
+            if (clearBtn && (searchInput.value || filterForm.querySelector('select[name="status"]').value || filterForm.querySelector('select[name="proctored"]').value)) {
+                window.location.href = clearBtn.href;
+            }
+        }
+    });
+});
+</script>
+{% endblock %}

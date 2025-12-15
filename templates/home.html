@@ -1,0 +1,685 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{ platform_info.name }} - Secure Online Examination System</title>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+            line-height: 1.6;
+            color: #333;
+            overflow-x: hidden;
+        }
+
+        /* Hero Section */
+        .hero {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .hero::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><defs><pattern id="grain" width="100" height="100" patternUnits="userSpaceOnUse"><circle cx="25" cy="25" r="1" fill="rgba(255,255,255,0.1)"/><circle cx="75" cy="75" r="1" fill="rgba(255,255,255,0.1)"/><circle cx="50" cy="10" r="0.5" fill="rgba(255,255,255,0.05)"/><circle cx="10" cy="60" r="0.5" fill="rgba(255,255,255,0.05)"/><circle cx="90" cy="40" r="0.5" fill="rgba(255,255,255,0.05)"/></pattern></defs><rect width="100" height="100" fill="url(%23grain)"/></svg>');
+            opacity: 0.3;
+        }
+
+        .hero-content {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 20px;
+            text-align: center;
+            position: relative;
+            z-index: 1;
+        }
+
+        .hero h1 {
+            font-size: 3.5rem;
+            font-weight: 700;
+            margin-bottom: 1rem;
+            text-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+
+        .hero .subtitle {
+            font-size: 1.25rem;
+            margin-bottom: 2rem;
+            opacity: 0.9;
+            max-width: 600px;
+            margin-left: auto;
+            margin-right: auto;
+        }
+
+        .status-badge {
+            display: inline-flex;
+            align-items: center;
+            background: rgba(255,255,255,0.2);
+            backdrop-filter: blur(10px);
+            padding: 8px 16px;
+            border-radius: 25px;
+            font-size: 0.9rem;
+            font-weight: 600;
+            margin-bottom: 2rem;
+            border: 1px solid rgba(255,255,255,0.3);
+        }
+
+        .status-badge i {
+            margin-right: 8px;
+            color: #48bb78;
+        }
+
+        .cta-buttons {
+            display: flex;
+            gap: 1rem;
+            justify-content: center;
+            flex-wrap: wrap;
+            margin-top: 2rem;
+        }
+
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            padding: 12px 24px;
+            border-radius: 8px;
+            text-decoration: none;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            border: 2px solid transparent;
+        }
+
+        .btn-primary {
+            background: white;
+            color: #667eea;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(0,0,0,0.15);
+        }
+
+        .btn-secondary {
+            background: transparent;
+            color: white;
+            border-color: rgba(255,255,255,0.3);
+        }
+
+        .btn-secondary:hover {
+            background: rgba(255,255,255,0.1);
+            border-color: white;
+        }
+
+        .btn i {
+            margin-right: 8px;
+        }
+
+        /* Features Section */
+        .features {
+            padding: 80px 20px;
+            background: #f8fafc;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .section-header {
+            text-align: center;
+            margin-bottom: 60px;
+        }
+
+        .section-header h2 {
+            font-size: 2.5rem;
+            color: #2d3748;
+            margin-bottom: 1rem;
+        }
+
+        .section-header p {
+            font-size: 1.1rem;
+            color: #718096;
+            max-width: 600px;
+            margin: 0 auto;
+        }
+
+        .features-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 30px;
+            margin-top: 40px;
+        }
+
+        .feature-card {
+            background: white;
+            padding: 30px;
+            border-radius: 12px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.05);
+            transition: all 0.3s ease;
+            border: 1px solid #e2e8f0;
+        }
+
+        .feature-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 20px 40px rgba(0,0,0,0.1);
+        }
+
+        .feature-icon {
+            width: 60px;
+            height: 60px;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 20px;
+        }
+
+        .feature-icon i {
+            font-size: 24px;
+            color: white;
+        }
+
+        .feature-card h3 {
+            font-size: 1.25rem;
+            color: #2d3748;
+            margin-bottom: 12px;
+        }
+
+        .feature-card p {
+            color: #718096;
+            margin-bottom: 16px;
+        }
+
+        .feature-list {
+            list-style: none;
+        }
+
+        .feature-list li {
+            display: flex;
+            align-items: center;
+            margin-bottom: 8px;
+            color: #4a5568;
+            font-size: 0.9rem;
+        }
+
+        .feature-list li i {
+            color: #48bb78;
+            margin-right: 8px;
+            font-size: 12px;
+        }
+
+        /* Stats Section */
+        .stats {
+            background: linear-gradient(135deg, #2d3748 0%, #4a5568 100%);
+            color: white;
+            padding: 60px 20px;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 30px;
+            text-align: center;
+        }
+
+        .stat-item h3 {
+            font-size: 2.5rem;
+            margin-bottom: 8px;
+            color: #667eea;
+        }
+
+        .stat-item p {
+            opacity: 0.9;
+        }
+
+        /* API Section */
+        .api-section {
+            padding: 80px 20px;
+            background: white;
+        }
+
+        .api-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 25px;
+            margin-top: 40px;
+        }
+
+        .api-card {
+            background: #f7fafc;
+            padding: 25px;
+            border-radius: 10px;
+            border-left: 4px solid #667eea;
+            transition: all 0.3s ease;
+        }
+
+        .api-card:hover {
+            background: #edf2f7;
+            transform: translateX(5px);
+        }
+
+        .api-card h3 {
+            color: #2d3748;
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+        }
+
+        .api-card h3 i {
+            margin-right: 10px;
+            color: #667eea;
+        }
+
+        .endpoint-list {
+            list-style: none;
+        }
+
+        .endpoint-list li {
+            margin-bottom: 10px;
+        }
+
+        .endpoint-list a {
+            color: #667eea;
+            text-decoration: none;
+            font-family: 'Monaco', 'Menlo', 'Ubuntu Mono', monospace;
+            font-size: 0.85rem;
+            padding: 4px 8px;
+            background: rgba(102, 126, 234, 0.1);
+            border-radius: 4px;
+            transition: all 0.2s ease;
+        }
+
+        .endpoint-list a:hover {
+            background: rgba(102, 126, 234, 0.2);
+            text-decoration: none;
+        }
+
+        /* Footer */
+        .footer {
+            background: #1a202c;
+            color: white;
+            padding: 40px 20px;
+            text-align: center;
+        }
+
+        .footer-content {
+            max-width: 800px;
+            margin: 0 auto;
+        }
+
+        .footer h3 {
+            margin-bottom: 20px;
+            color: #667eea;
+        }
+
+        .footer-links {
+            display: flex;
+            justify-content: center;
+            gap: 30px;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+        }
+
+        .footer-links a {
+            color: #cbd5e0;
+            text-decoration: none;
+            transition: color 0.3s ease;
+        }
+
+        .footer-links a:hover {
+            color: #667eea;
+        }
+
+        .footer-bottom {
+            border-top: 1px solid #2d3748;
+            padding-top: 20px;
+            margin-top: 20px;
+            color: #718096;
+        }
+
+        /* Responsive Design */
+        @media (max-width: 768px) {
+            .hero h1 {
+                font-size: 2.5rem;
+            }
+            
+            .hero .subtitle {
+                font-size: 1.1rem;
+            }
+            
+            .cta-buttons {
+                flex-direction: column;
+                align-items: center;
+            }
+            
+            .btn {
+                width: 200px;
+                justify-content: center;
+            }
+            
+            .section-header h2 {
+                font-size: 2rem;
+            }
+            
+            .features-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .stats-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+
+        /* Animations */
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .hero-content > * {
+            animation: fadeInUp 0.8s ease-out;
+        }
+
+        .hero-content > *:nth-child(2) {
+            animation-delay: 0.2s;
+        }
+
+        .hero-content > *:nth-child(3) {
+            animation-delay: 0.4s;
+        }
+
+        .hero-content > *:nth-child(4) {
+            animation-delay: 0.6s;
+        }
+    </style>
+</head>
+<body>
+    <!-- Hero Section -->
+    <section class="hero">
+        <div class="hero-content">
+            <div class="status-badge">
+                <i class="fas fa-circle"></i>
+                System {{ platform_info.status|title }}
+            </div>
+            
+            {% if request.GET.api_redirect %}
+            <div style="background: rgba(255, 255, 255, 0.1); backdrop-filter: blur(10px); border-radius: 12px; padding: 1rem; margin: 1rem 0; border: 1px solid rgba(255, 255, 255, 0.2);">
+                <i class="fas fa-info-circle"></i>
+                <strong>Redirected from API:</strong> You were trying to access an API endpoint. Use the web interface below instead!
+            </div>
+            {% endif %}
+            <h1>{{ platform_info.name }}</h1>
+            <p class="subtitle">
+                Advanced secure online examination system with real-time proctoring, 
+                identity verification, and comprehensive exam management capabilities.
+            </p>
+            <div class="cta-buttons">
+                {% if user.is_authenticated %}
+                <a href="/exams/" class="btn btn-primary">
+                    <i class="fas fa-list"></i>
+                    Browse Exams
+                </a>
+                <a href="/exams/dashboard/" class="btn btn-secondary">
+                    <i class="fas fa-chart-line"></i>
+                    Dashboard
+                </a>
+                {% else %}
+                <a href="/register/" class="btn btn-primary">
+                    <i class="fas fa-user-plus"></i>
+                    Get Started
+                </a>
+                <a href="/login/" class="btn btn-secondary">
+                    <i class="fas fa-sign-in-alt"></i>
+                    Sign In
+                </a>
+                {% endif %}
+                <a href="/admin/" class="btn btn-secondary">
+                    <i class="fas fa-cog"></i>
+                    Admin Panel
+                </a>
+            </div>
+        </div>
+    </section>
+
+    <!-- Features Section -->
+    <section class="features">
+        <div class="container">
+            <div class="section-header">
+                <h2>Platform Features</h2>
+                <p>Comprehensive examination platform designed for security, reliability, and ease of use</p>
+            </div>
+            
+            <div class="features-grid">
+                <div class="feature-card">
+                    <div class="feature-icon">
+                        <i class="fas fa-shield-alt"></i>
+                    </div>
+                    <h3>Advanced Security</h3>
+                    <p>Multi-layered security with authentication, authorization, and real-time monitoring</p>
+                    <ul class="feature-list">
+                        <li><i class="fas fa-check"></i> JWT Authentication</li>
+                        <li><i class="fas fa-check"></i> Role-based Access Control</li>
+                        <li><i class="fas fa-check"></i> CSRF Protection</li>
+                        <li><i class="fas fa-check"></i> Rate Limiting</li>
+                        <li><i class="fas fa-check"></i> Security Headers</li>
+                    </ul>
+                </div>
+
+                <div class="feature-card">
+                    <div class="feature-icon">
+                        <i class="fas fa-video"></i>
+                    </div>
+                    <h3>Real-time Proctoring</h3>
+                    <p>AI-powered proctoring system with live monitoring and incident detection</p>
+                    <ul class="feature-list">
+                        <li><i class="fas fa-check"></i> Live Video Monitoring</li>
+                        <li><i class="fas fa-check"></i> Identity Verification</li>
+                        <li><i class="fas fa-check"></i> Behavior Analysis</li>
+                        <li><i class="fas fa-check"></i> Incident Detection</li>
+                        <li><i class="fas fa-check"></i> Audio Recording</li>
+                    </ul>
+                </div>
+
+                <div class="feature-card">
+                    <div class="feature-icon">
+                        <i class="fas fa-clipboard-list"></i>
+                    </div>
+                    <h3>Exam Management</h3>
+                    <p>Complete exam lifecycle management from creation to result analysis</p>
+                    <ul class="feature-list">
+                        <li><i class="fas fa-check"></i> Question Bank</li>
+                        <li><i class="fas fa-check"></i> Exam Scheduling</li>
+                        <li><i class="fas fa-check"></i> Multiple Question Types</li>
+                        <li><i class="fas fa-check"></i> Time Management</li>
+                        <li><i class="fas fa-check"></i> Auto-save Answers</li>
+                    </ul>
+                </div>
+
+                <div class="feature-card">
+                    <div class="feature-icon">
+                        <i class="fas fa-chart-line"></i>
+                    </div>
+                    <h3>Analytics & Reporting</h3>
+                    <p>Comprehensive analytics and detailed reporting for performance insights</p>
+                    <ul class="feature-list">
+                        <li><i class="fas fa-check"></i> Performance Analytics</li>
+                        <li><i class="fas fa-check"></i> Detailed Reports</li>
+                        <li><i class="fas fa-check"></i> Grade Distribution</li>
+                        <li><i class="fas fa-check"></i> Exam Statistics</li>
+                        <li><i class="fas fa-check"></i> Export Options</li>
+                    </ul>
+                </div>
+
+                <div class="feature-card">
+                    <div class="feature-icon">
+                        <i class="fas fa-graduation-cap"></i>
+                    </div>
+                    <h3>Automated Grading</h3>
+                    <p>Intelligent grading system with manual review capabilities</p>
+                    <ul class="feature-list">
+                        <li><i class="fas fa-check"></i> Auto Grading</li>
+                        <li><i class="fas fa-check"></i> Manual Review</li>
+                        <li><i class="fas fa-check"></i> Rubric Support</li>
+                        <li><i class="fas fa-check"></i> Feedback System</li>
+                        <li><i class="fas fa-check"></i> Grade Appeals</li>
+                    </ul>
+                </div>
+
+                <div class="feature-card">
+                    <div class="feature-icon">
+                        <i class="fas fa-heartbeat"></i>
+                    </div>
+                    <h3>System Monitoring</h3>
+                    <p>Real-time system health monitoring and performance metrics</p>
+                    <ul class="feature-list">
+                        <li><i class="fas fa-check"></i> Health Checks</li>
+                        <li><i class="fas fa-check"></i> Performance Metrics</li>
+                        <li><i class="fas fa-check"></i> Error Tracking</li>
+                        <li><i class="fas fa-check"></i> Uptime Monitoring</li>
+                        <li><i class="fas fa-check"></i> Alert System</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Stats Section -->
+    <section class="stats">
+        <div class="container">
+            <div class="stats-grid">
+                <div class="stat-item">
+                    <h3>99.9%</h3>
+                    <p>System Uptime</p>
+                </div>
+                <div class="stat-item">
+                    <h3>{{ platform_info.version }}</h3>
+                    <p>Current Version</p>
+                </div>
+                <div class="stat-item">
+                    <h3>24/7</h3>
+                    <p>Monitoring</p>
+                </div>
+                <div class="stat-item">
+                    <h3>Secure</h3>
+                    <p>Enterprise Grade</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- API Section -->
+    <section class="api-section">
+        <div class="container">
+            <div class="section-header">
+                <h2>API Endpoints</h2>
+                <p>RESTful API with comprehensive documentation for seamless integration</p>
+            </div>
+            
+            <div class="api-grid">
+                <div class="api-card">
+                    <h3><i class="fas fa-cog"></i> Core System</h3>
+                    <ul class="endpoint-list">
+                        <li><a href="/admin/">{{ platform_info.endpoints.admin }}</a> Admin Interface</li>
+                        <li><a href="/health/">{{ platform_info.endpoints.health }}</a> Health Check</li>
+                        <li><a href="/metrics/">{{ platform_info.endpoints.metrics }}</a> System Metrics</li>
+                        <li><a href="/ready/">ready/</a> Readiness Check</li>
+                        <li><a href="/alive/">alive/</a> Liveness Check</li>
+                    </ul>
+                </div>
+
+                <div class="api-card">
+                    <h3><i class="fas fa-key"></i> Authentication</h3>
+                    <ul class="endpoint-list">
+                        <li><a href="/api/v1/auth/">{{ platform_info.endpoints.api.auth }}</a> Auth Root</li>
+                        <li><a href="/api/v1/auth/login/">auth/login/</a> User Login</li>
+                        <li><a href="/api/v1/auth/register/">auth/register/</a> User Registration</li>
+                        <li><a href="/api/v1/auth/profile/">auth/profile/</a> User Profile</li>
+                        <li><a href="/api/v1/auth/logout/">auth/logout/</a> User Logout</li>
+                    </ul>
+                </div>
+
+                <div class="api-card">
+                    <h3><i class="fas fa-file-alt"></i> Exam Management</h3>
+                    <ul class="endpoint-list">
+                        <li><a href="/api/v1/exams/">{{ platform_info.endpoints.api.exams }}</a> Exams Root</li>
+                        <li><a href="/api/v1/exams/">exams/</a> List/Create Exams</li>
+                        <li><a href="/api/v1/exams/1/">exams/{id}/</a> Exam Details</li>
+                        <li><a href="/api/v1/exams/1/start/">exams/{id}/start/</a> Start Exam</li>
+                        <li><a href="/api/v1/exams/1/submit/">exams/{id}/submit/</a> Submit Exam</li>
+                    </ul>
+                </div>
+
+                <div class="api-card">
+                    <h3><i class="fas fa-eye"></i> Proctoring</h3>
+                    <ul class="endpoint-list">
+                        <li><a href="/api/v1/proctoring/">{{ platform_info.endpoints.api.proctoring }}</a> Proctoring Root</li>
+                        <li><a href="/api/v1/proctoring/sessions/">proctoring/sessions/</a> Sessions</li>
+                        <li><a href="/api/v1/proctoring/incidents/">proctoring/incidents/</a> Incidents</li>
+                        <li><a href="/api/v1/proctoring/monitoring/">proctoring/monitoring/</a> Monitoring</li>
+                    </ul>
+                </div>
+
+                <div class="api-card">
+                    <h3><i class="fas fa-chart-bar"></i> Evaluation</h3>
+                    <ul class="endpoint-list">
+                        <li><a href="/api/v1/evaluation/">{{ platform_info.endpoints.api.evaluation }}</a> Evaluation Root</li>
+                        <li><a href="/api/v1/evaluation/results/">evaluation/results/</a> Results</li>
+                        <li><a href="/api/v1/evaluation/grading/">evaluation/grading/</a> Grading</li>
+                        <li><a href="/api/v1/evaluation/reports/">evaluation/reports/</a> Reports</li>
+                    </ul>
+                </div>
+
+                <div class="api-card">
+                    <h3><i class="fas fa-info-circle"></i> System Info</h3>
+                    <ul class="endpoint-list">
+                        <li><strong>Version:</strong> {{ platform_info.version }}</li>
+                        <li><strong>Mode:</strong> {% if platform_info.debug_mode %}Development{% else %}Production{% endif %}</li>
+                        <li><strong>Status:</strong> {{ platform_info.status|title }}</li>
+                        <li><strong>API Version:</strong> v1</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <div class="footer-content">
+            <h3>{{ platform_info.name }}</h3>
+            <div class="footer-links">
+                <a href="/register/">Register</a>
+                <a href="/login/">Login</a>
+                <a href="/dashboard/">Dashboard</a>
+                <a href="/admin/">Admin</a>
+                <a href="/api/v1/">API</a>
+                <a href="/health/">Health</a>
+            </div>
+            <div class="footer-bottom">
+                <p>&copy; 2024 Proctored Exam Platform. Secure Online Examination System.</p>
+                <p>Built with Django • RESTful API • Real-time Proctoring</p>
+            </div>
+        </div>
+    </footer>
+</body>
+</html>

@@ -1,0 +1,16 @@
+Verification Status Update
+
+Dear {{ user.first_name }},
+
+Your verification status has been updated by an administrator.
+
+Details:
+- Verification Type: {{ verification_type|title }}
+- Status: Approved (Bypassed)
+- Reason: {{ reason }}
+
+You can now proceed with your exam. If you have any questions about this update,
+please contact our support team.
+
+Best regards,
+Proctored Exam Platform Team

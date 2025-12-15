@@ -1,0 +1,37 @@
+{
+  "timestamp": "2025-11-02T00:12:31.030022",
+  "results": {
+    "database": {
+      "user_count": 20,
+      "basic_query_time": 0.0008821487426757812,
+      "optimized_query_time": 0.0005962848663330078,
+      "basic_access_time": 0.00030303001403808594,
+      "prefetch_time": 0.0015387535095214844
+    },
+    "cache": {
+      "cache_write_time": 0.0017192363739013672,
+      "cache_read_time": 0.00034880638122558594,
+      "db_time": 0.011406660079956055,
+      "cache_time": 0.0003299713134765625,
+      "improvement": 97.10720481575153
+    },
+    "api": {
+      "health": {
+        "avg_time": 0.04980754852294922,
+        "min_time": 0.0004744529724121094,
+        "max_time": 0.2468571662902832
+      },
+      "metrics": {
+        "avg_time": 0.0025079727172851564,
+        "min_time": 0.0018799304962158203,
+        "max_time": 0.004168987274169922
+      }
+    },
+    "concurrent": {
+      "total_users": 10,
+      "successful": 10,
+      "success_rate": 100.0,
+      "avg_time": 0.00442044734954834
+    }
+  }
+}

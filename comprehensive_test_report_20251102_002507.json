@@ -1,0 +1,85 @@
+{
+  "timestamp": "2025-11-02T00:25:07.280514",
+  "test_environment": {
+    "django_version": "5.2.7",
+    "python_version": "3.13.5 (tags/v3.13.5:6cb20a2, Jun 11 2025, 16:15:46) [MSC v.1943 64 bit (AMD64)]",
+    "database_engine": "django.db.backends.sqlite3"
+  },
+  "test_results": {
+    "security_vulnerabilities": {
+      "sql_injection": {
+        "passed": true,
+        "vulnerabilities_found": 0,
+        "payloads_tested": 4,
+        "details": "SQL injection protection working"
+      },
+      "xss_protection": {
+        "passed": true,
+        "vulnerabilities_found": 0,
+        "payloads_tested": 4,
+        "details": "XSS protection working"
+      },
+      "csrf_protection": {
+        "passed": false,
+        "details": "CSRF protection bypassed"
+      },
+      "authentication_bypass": {
+        "passed": true,
+        "bypass_attempts": 0,
+        "endpoints_tested": 3,
+        "details": "Authentication required"
+      },
+      "authorization_bypass": {
+        "passed": true,
+        "bypass_attempts": 0,
+        "endpoints_tested": 3,
+        "details": "Authorization working"
+      },
+      "session_security": {
+        "passed": false,
+        "session_regenerated": false,
+        "session_timeout_working": true,
+        "details": "Session security issues found"
+      },
+      "input_validation": {
+        "passed": true,
+        "validation_failures": 0,
+        "tests_performed": 3,
+        "details": "Input validation working"
+      },
+      "file_upload_security": {
+        "passed": true,
+        "security_issues": 0,
+        "files_tested": 4,
+        "details": "File upload security working"
+      }
+    }
+  },
+  "summary": {
+    "security_vulnerabilities": {
+      "passed": 6,
+      "total": 8,
+      "success_rate": 75.0
+    }
+  },
+  "recommendations": [
+    {
+      "category": "Security",
+      "priority": "High",
+      "issue": "csrf_protection test failed",
+      "recommendation": "Review and fix csrf_protection implementation",
+      "details": "CSRF protection bypassed"
+    },
+    {
+      "category": "Security",
+      "priority": "High",
+      "issue": "session_security test failed",
+      "recommendation": "Review and fix session_security implementation",
+      "details": "Session security issues found"
+    }
+  ],
+  "compliance_status": {
+    "status": "Not Tested",
+    "details": "Compliance tests not run"
+  }
+}

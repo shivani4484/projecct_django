@@ -1,0 +1,21 @@
+Identity Verification Failure Alert
+
+User: {{ user.username }} ({{ user.email }})
+User ID: {{ user.id }}
+Name: {{ user.first_name }} {{ user.last_name }}
+
+Verification Details:
+- Status: Failed
+- Attempts: {{ attempts }}
+- Failure Reason: {{ failure_reason }}
+- Last Attempt: {{ verification.updated_at }}
+
+The user has exceeded the maximum number of verification attempts or encountered a critical failure.
+Manual review and intervention may be required.
+
+Admin Actions:
+1. Review the verification details in the admin panel: {{ admin_url }}
+2. Contact the user if additional documentation is needed
+3. Consider bypassing verification if appropriate
+
+This is an automated notification from the Proctored Exam Platform.

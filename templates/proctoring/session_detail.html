@@ -1,0 +1,595 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Proctoring Session - {{ session.exam_session.exam.title }}{% endblock %}
+
+{% block extra_css %}
+<style>
+    .session-header {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        color: white;
+        padding: 2rem;
+        border-radius: 12px;
+        margin-bottom: 2rem;
+    }
+    
+    .info-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+        gap: 1.5rem;
+        margin-bottom: 2rem;
+    }
+    
+    .info-card {
+        background: white;
+        padding: 1.5rem;
+        border-radius: 12px;
+        box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+    }
+    
+    .info-card h3 {
+        margin: 0 0 1rem 0;
+        color: #2d3748;
+        font-size: 1.125rem;
+        font-weight: 600;
+    }
+    
+    .timeline {
+        background: white;
+        border-radius: 12px;
+        box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        overflow: hidden;
+    }
+    
+    .timeline-header {
+        background: #f8fafc;
+        padding: 1rem 1.5rem;
+        border-bottom: 1px solid #e2e8f0;
+        font-weight: 600;
+        color: #2d3748;
+    }
+    
+    .timeline-item {
+        padding: 1rem 1.5rem;
+        border-bottom: 1px solid #f1f5f9;
+        display: flex;
+        align-items: flex-start;
+        gap: 1rem;
+    }
+    
+    .timeline-item:last-child {
+        border-bottom: none;
+    }
+    
+    .timeline-icon {
+        width: 40px;
+        height: 40px;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        flex-shrink: 0;
+        margin-top: 0.25rem;
+    }
+    
+    .timeline-icon.incident {
+        background: #fed7d7;
+        color: #c53030;
+    }
+    
+    .timeline-icon.recording {
+        background: #bee3f8;
+        color: #2b6cb0;
+    }
+    
+    .timeline-content {
+        flex: 1;
+    }
+    
+    .timeline-title {
+        font-weight: 600;
+        color: #2d3748;
+        margin-bottom: 0.25rem;
+    }
+    
+    .timeline-description {
+        color: #718096;
+        font-size: 0.875rem;
+        margin-bottom: 0.5rem;
+    }
+    
+    .timeline-meta {
+        color: #a0aec0;
+        font-size: 0.75rem;
+    }
+    
+    .severity-badge {
+        padding: 0.25rem 0.75rem;
+        border-radius: 20px;
+        font-size: 0.75rem;
+        font-weight: 600;
+        text-transform: uppercase;
+    }
+    
+    .severity-high {
+        background: #fed7d7;
+        color: #742a2a;
+    }
+    
+    .severity-medium {
+        background: #feebc8;
+        color: #7b341e;
+    }
+    
+    .severity-low {
+        background: #c6f6d5;
+        color: #22543d;
+    }
+    
+    .btn {
+        padding: 0.75rem 1.5rem;
+        border-radius: 6px;
+        text-decoration: none;
+        font-weight: 500;
+        transition: all 0.3s ease;
+        border: none;
+        cursor: pointer;
+        display: inline-flex;
+        align-items: center;
+        gap: 0.5rem;
+    }
+    
+    .btn-primary {
+        background: #667eea;
+        color: white;
+    }
+    
+    .btn-primary:hover {
+        background: #5a67d8;
+        text-decoration: none;
+        color: white;
+    }
+    
+    .btn-secondary {
+        background: #e2e8f0;
+        color: #4a5568;
+    }
+    
+    .btn-secondary:hover {
+        background: #cbd5e0;
+        text-decoration: none;
+        color: #2d3748;
+    }
+    
+    .tab-btn {
+        padding: 1rem 1.5rem;
+        background: none;
+        border: none;
+        cursor: pointer;
+        color: #718096;
+        font-weight: 500;
+        border-bottom: 2px solid transparent;
+        transition: all 0.3s ease;
+    }
+    
+    .tab-btn.active {
+        color: #667eea;
+        border-bottom-color: #667eea;
+    }
+    
+    .tab-btn:hover {
+        color: #4a5568;
+    }
+    
+    .tab-content {
+        display: none;
+    }
+    
+    .tab-content.active {
+        display: block;
+    }
+    
+    .btn-sm {
+        padding: 0.5rem 1rem;
+        font-size: 0.875rem;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container">
+    <!-- Header -->
+    <div class="session-header">
+        <div class="flex justify-between items-start">
+            <div>
+                <h1 class="text-3xl font-bold mb-2">{{ session.exam_session.exam.title }}</h1>
+                <p class="opacity-90 mb-4">
+                    Proctoring session for {{ session.exam_session.candidate.username }}
+                </p>
+                <div class="flex gap-4 text-sm">
+                    <span><i class="fas fa-calendar"></i> {{ session.created_at|date:"M d, Y" }}</span>
+                    <span><i class="fas fa-clock"></i> {{ session.created_at|date:"H:i" }}</span>
+                    <span><i class="fas fa-flag"></i> {{ session.get_status_display }}</span>
+                </div>
+            </div>
+            <div class="flex gap-2">
+                <a href="{% url 'proctoring:export_session' session.id %}" class="btn btn-secondary">
+                    <i class="fas fa-download"></i>
+                    Export Data
+                </a>
+                <a href="{% url 'proctoring:dashboard' %}" class="btn btn-secondary">
+                    <i class="fas fa-arrow-left"></i>
+                    Back to Dashboard
+                </a>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Session Info -->
+    <div class="info-grid">
+        <div class="info-card">
+            <h3><i class="fas fa-user"></i> Candidate Information</h3>
+            <div class="space-y-2">
+                <div><strong>Username:</strong> {{ session.exam_session.candidate.username }}</div>
+                <div><strong>Email:</strong> {{ session.exam_session.candidate.email }}</div>
+                <div><strong>IP Address:</strong> {{ session.exam_session.ip_address|default:"N/A" }}</div>
+            </div>
+        </div>
+        
+        <div class="info-card">
+            <h3><i class="fas fa-chart-bar"></i> Incident Statistics</h3>
+            <div class="grid grid-cols-2 gap-4">
+                <div class="text-center">
+                    <div class="text-2xl font-bold text-gray-800">{{ incident_stats.total }}</div>
+                    <div class="text-sm text-gray-600">Total</div>
+                </div>
+                <div class="text-center">
+                    <div class="text-2xl font-bold text-red-600">{{ incident_stats.high }}</div>
+                    <div class="text-sm text-gray-600">High</div>
+                </div>
+                <div class="text-center">
+                    <div class="text-2xl font-bold text-orange-600">{{ incident_stats.medium }}</div>
+                    <div class="text-sm text-gray-600">Medium</div>
+                </div>
+                <div class="text-center">
+                    <div class="text-2xl font-bold text-green-600">{{ incident_stats.low }}</div>
+                    <div class="text-sm text-gray-600">Low</div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="info-card">
+            <h3><i class="fas fa-video"></i> Recording Statistics</h3>
+            <div class="grid grid-cols-2 gap-4">
+                <div class="text-center">
+                    <div class="text-2xl font-bold text-blue-600">{{ recording_stats.video_count }}</div>
+                    <div class="text-sm text-gray-600">Videos</div>
+                </div>
+                <div class="text-center">
+                    <div class="text-2xl font-bold text-purple-600">{{ recording_stats.audio_count }}</div>
+                    <div class="text-sm text-gray-600">Audio</div>
+                </div>
+                <div class="text-center">
+                    <div class="text-2xl font-bold text-green-600">{{ recording_stats.screenshot_count }}</div>
+                    <div class="text-sm text-gray-600">Screenshots</div>
+                </div>
+                <div class="text-center">
+                    <div class="text-2xl font-bold text-indigo-600">{{ recording_stats.total_size_mb|floatformat:1 }}MB</div>
+                    <div class="text-sm text-gray-600">Total Size</div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Tabs -->
+    <div class="flex border-b border-gray-200 mb-6">
+        <button class="tab-btn active" onclick="showTab('timeline')" id="timeline-tab">
+            <i class="fas fa-history mr-2"></i>
+            Timeline
+        </button>
+        <button class="tab-btn" onclick="showTab('recordings')" id="recordings-tab">
+            <i class="fas fa-video mr-2"></i>
+            Recordings ({{ recordings.count }})
+        </button>
+        <button class="tab-btn" onclick="showTab('incidents')" id="incidents-tab">
+            <i class="fas fa-exclamation-triangle mr-2"></i>
+            Incidents ({{ incidents.count }})
+        </button>
+    </div>
+    
+    <!-- Timeline Tab -->
+    <div id="timeline-content" class="tab-content active">
+        <div class="timeline">
+            <div class="timeline-header">
+                <i class="fas fa-history mr-2"></i>
+                Session Timeline
+            </div>
+        
+        {% for item in timeline %}
+        <div class="timeline-item">
+            <div class="timeline-icon {{ item.type }}">
+                {% if item.type == 'incident' %}
+                    <i class="fas fa-exclamation-triangle"></i>
+                {% else %}
+                    <i class="fas fa-video"></i>
+                {% endif %}
+            </div>
+            
+            <div class="timeline-content">
+                {% if item.type == 'incident' %}
+                    <div class="timeline-title">
+                        {{ item.data.get_incident_type_display }}
+                        <span class="severity-badge severity-{{ item.data.severity }} ml-2">
+                            {{ item.data.severity }}
+                        </span>
+                    </div>
+                    <div class="timeline-description">
+                        {{ item.data.description }}
+                    </div>
+                {% else %}
+                    <div class="timeline-title">
+                        {{ item.data.get_recording_type_display }} Recording
+                    </div>
+                    <div class="timeline-description">
+                        Duration: {{ item.data.duration_formatted }} | Size: {{ item.data.file_size_mb }}MB
+                        {% if item.data.resolution %}| Resolution: {{ item.data.resolution }}{% endif %}
+                    </div>
+                    <div class="mt-2 flex gap-2">
+                        <a href="{% url 'proctoring:download_recording' item.data.id %}" class="btn btn-primary btn-sm">
+                            <i class="fas fa-download"></i> Download
+                        </a>
+                        {% if item.data.recording_type == 'video' %}
+                        <a href="{% url 'proctoring:stream_recording' item.data.id %}" class="btn btn-secondary btn-sm" target="_blank">
+                            <i class="fas fa-play"></i> View
+                        </a>
+                        {% endif %}
+                    </div>
+                {% endif %}
+                <div class="timeline-meta">
+                    {{ item.timestamp|date:"M d, Y H:i:s" }}
+                </div>
+            </div>
+        </div>
+        {% empty %}
+        <div class="p-8 text-center text-gray-500">
+            <i class="fas fa-check-circle text-4xl mb-4 opacity-50"></i>
+            <p>No incidents detected during this session.</p>
+        </div>
+        {% endfor %}
+        </div>
+    </div>
+    
+    <!-- Recordings Tab -->
+    <div id="recordings-content" class="tab-content">
+        <div class="timeline">
+            <div class="timeline-header">
+                <i class="fas fa-video mr-2"></i>
+                Recordings ({{ recordings.count }})
+            </div>
+            
+            {% for recording in recordings %}
+            <div class="timeline-item">
+                <div class="timeline-icon recording">
+                    {% if recording.recording_type == 'video' %}
+                        <i class="fas fa-video"></i>
+                    {% elif recording.recording_type == 'audio' %}
+                        <i class="fas fa-microphone"></i>
+                    {% else %}
+                        <i class="fas fa-camera"></i>
+                    {% endif %}
+                </div>
+                
+                <div class="timeline-content">
+                    <div class="timeline-title">
+                        {{ recording.get_recording_type_display }}
+                        {% if recording.resolution %}
+                        <span class="text-sm text-gray-500 ml-2">({{ recording.resolution }})</span>
+                        {% endif %}
+                    </div>
+                    <div class="timeline-description">
+                        <div class="grid grid-cols-2 md:grid-cols-4 gap-4 mt-2">
+                            <div>
+                                <span class="text-sm font-medium">Duration:</span>
+                                <span class="text-sm text-gray-600">{{ recording.duration_formatted }}</span>
+                            </div>
+                            <div>
+                                <span class="text-sm font-medium">Size:</span>
+                                <span class="text-sm text-gray-600">{{ recording.file_size_mb }}MB</span>
+                            </div>
+                            {% if recording.frame_rate %}
+                            <div>
+                                <span class="text-sm font-medium">FPS:</span>
+                                <span class="text-sm text-gray-600">{{ recording.frame_rate }}</span>
+                            </div>
+                            {% endif %}
+                            <div>
+                                <span class="text-sm font-medium">Status:</span>
+                                <span class="text-sm {% if recording.is_processed %}text-green-600{% else %}text-yellow-600{% endif %}">
+                                    {% if recording.is_processed %}Processed{% else %}Processing{% endif %}
+                                </span>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="mt-3 flex gap-2">
+                        <a href="{% url 'proctoring:download_recording' recording.id %}" class="btn btn-primary btn-sm">
+                            <i class="fas fa-download"></i> Download
+                        </a>
+                        {% if recording.recording_type == 'video' %}
+                        <button onclick="playVideo('{{ recording.id }}')" class="btn btn-secondary btn-sm">
+                            <i class="fas fa-play"></i> Play
+                        </button>
+                        {% elif recording.recording_type == 'audio' %}
+                        <button onclick="playAudio('{{ recording.id }}')" class="btn btn-secondary btn-sm">
+                            <i class="fas fa-volume-up"></i> Play
+                        </button>
+                        {% endif %}
+                        {% if recording.recording_type == 'screenshot' %}
+                        <button onclick="viewImage('{{ recording.id }}')" class="btn btn-secondary btn-sm">
+                            <i class="fas fa-eye"></i> View
+                        </button>
+                        {% endif %}
+                    </div>
+                    
+                    <div class="timeline-meta">
+                        {{ recording.timestamp|date:"M d, Y H:i:s" }}
+                    </div>
+                </div>
+            </div>
+            {% empty %}
+            <div class="p-8 text-center text-gray-500">
+                <i class="fas fa-video text-4xl mb-4 opacity-50"></i>
+                <p>No recordings found for this session.</p>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+    
+    <!-- Incidents Tab -->
+    <div id="incidents-content" class="tab-content">
+        <div class="timeline">
+            <div class="timeline-header">
+                <i class="fas fa-exclamation-triangle mr-2"></i>
+                Incidents ({{ incidents.count }})
+            </div>
+            
+            {% for incident in incidents %}
+            <div class="timeline-item">
+                <div class="timeline-icon incident">
+                    <i class="fas fa-exclamation-triangle"></i>
+                </div>
+                
+                <div class="timeline-content">
+                    <div class="timeline-title">
+                        {{ incident.get_incident_type_display }}
+                        <span class="severity-badge severity-{{ incident.severity }} ml-2">
+                            {{ incident.severity }}
+                        </span>
+                    </div>
+                    <div class="timeline-description">
+                        {{ incident.description }}
+                        {% if incident.details %}
+                        <div class="mt-2 p-2 bg-gray-50 rounded text-xs">
+                            <strong>Additional Details:</strong>
+                            <pre class="whitespace-pre-wrap">{{ incident.details|pprint }}</pre>
+                        </div>
+                        {% endif %}
+                    </div>
+                    <div class="timeline-meta">
+                        {{ incident.timestamp|date:"M d, Y H:i:s" }}
+                        {% if incident.confidence_score %}
+                        | Confidence: {{ incident.confidence_score|floatformat:2 }}
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+            {% empty %}
+            <div class="p-8 text-center text-gray-500">
+                <i class="fas fa-check-circle text-4xl mb-4 opacity-50"></i>
+                <p>No incidents detected during this session.</p>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+</div>
+
+<!-- Video/Audio Player Modal -->
+<div id="mediaModal" class="fixed inset-0 bg-black bg-opacity-50 hidden z-50">
+    <div class="flex items-center justify-center min-h-screen p-4">
+        <div class="bg-white rounded-lg max-w-4xl w-full max-h-full overflow-auto">
+            <div class="p-4 border-b flex justify-between items-center">
+                <h3 id="modalTitle" class="text-lg font-semibold">Recording Viewer</h3>
+                <button onclick="closeModal()" class="text-gray-500 hover:text-gray-700">
+                    <i class="fas fa-times text-xl"></i>
+                </button>
+            </div>
+            <div class="p-4">
+                <div id="mediaContainer"></div>
+            </div>
+        </div>
+    </div>
+</div>
+
+{% endblock %}
+
+{% block extra_js %}
+<script>
+function showTab(tabName) {
+    // Hide all tab contents
+    document.querySelectorAll('.tab-content').forEach(content => {
+        content.classList.remove('active');
+    });
+    
+    // Remove active class from all tabs
+    document.querySelectorAll('.tab-btn').forEach(tab => {
+        tab.classList.remove('active');
+    });
+    
+    // Show selected tab content
+    document.getElementById(tabName + '-content').classList.add('active');
+    
+    // Add active class to selected tab
+    document.getElementById(tabName + '-tab').classList.add('active');
+}
+
+function playVideo(recordingId) {
+    const modal = document.getElementById('mediaModal');
+    const container = document.getElementById('mediaContainer');
+    const title = document.getElementById('modalTitle');
+    
+    title.textContent = 'Video Recording';
+    container.innerHTML = `
+        <video controls class="w-full max-h-96">
+            <source src="{% url 'proctoring:stream_recording' 0 %}".replace('0', recordingId) type="video/webm">
+            Your browser does not support the video tag.
+        </video>
+    `;
+    
+    modal.classList.remove('hidden');
+}
+
+function playAudio(recordingId) {
+    const modal = document.getElementById('mediaModal');
+    const container = document.getElementById('mediaContainer');
+    const title = document.getElementById('modalTitle');
+    
+    title.textContent = 'Audio Recording';
+    container.innerHTML = `
+        <audio controls class="w-full">
+            <source src="{% url 'proctoring:stream_recording' 0 %}".replace('0', recordingId) type="audio/webm">
+            Your browser does not support the audio tag.
+        </audio>
+    `;
+    
+    modal.classList.remove('hidden');
+}
+
+function viewImage(recordingId) {
+    const modal = document.getElementById('mediaModal');
+    const container = document.getElementById('mediaContainer');
+    const title = document.getElementById('modalTitle');
+    
+    title.textContent = 'Screenshot';
+    container.innerHTML = `
+        <img src="{% url 'proctoring:stream_recording' 0 %}".replace('0', recordingId) class="w-full max-h-96 object-contain" alt="Screenshot">
+    `;
+    
+    modal.classList.remove('hidden');
+}
+
+function closeModal() {
+    const modal = document.getElementById('mediaModal');
+    const container = document.getElementById('mediaContainer');
+    
+    modal.classList.add('hidden');
+    container.innerHTML = '';
+}
+
+// Close modal when clicking outside
+document.getElementById('mediaModal').addEventListener('click', function(e) {
+    if (e.target === this) {
+        closeModal();
+    }
+});
+</script>
+{% endblock %}

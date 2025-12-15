@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="csrf-token" content="{{ csrf_token }}">
+    <title>{% block title %}Proctored Exam Platform{% endblock %}</title>
+    
+    <!-- CSS -->
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <link href="{% load static %}{% static 'css/base.css' %}" rel="stylesheet">
+    {% block extra_css %}{% endblock %}
+    
+    <style>
+        /* Additional base styles */
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 1rem;
+        }
+        
+        .navbar {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 1rem 0;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+            backdrop-filter: blur(10px);
+        }
+        
+        .navbar-content {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .navbar-brand {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: white;
+            text-decoration: none;
+        }
+        
+        .navbar-nav {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            list-style: none;
+            margin: 0;
+            padding: 0;
+        }
+        
+        .navbar-link {
+            color: white;
+            text-decoration: none;
+            padding: 0.5rem 1rem;
+            border-radius: 6px;
+            transition: all 0.3s ease;
+        }
+        
+        .navbar-link:hover {
+            background-color: rgba(255, 255, 255, 0.1);
+            color: white;
+            text-decoration: none;
+        }
+        
+        .navbar-link.active {
+            background-color: rgba(255, 255, 255, 0.2);
+        }
+        
+        .main-content {
+            min-height: calc(100vh - 140px);
+            padding: 2rem 0;
+        }
+        
+        .footer {
+            background: #1a202c;
+            color: white;
+            padding: 2rem 0;
+            text-align: center;
+            margin-top: auto;
+        }
+        
+        /* Alert styles */
+        .alert {
+            padding: 1rem 1.5rem;
+            border-radius: 12px;
+            margin-bottom: 1rem;
+            border: 1px solid transparent;
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+            animation: slideInDown 0.3s ease-out;
+        }
+        
+        @keyframes slideInDown {
+            from {
+                opacity: 0;
+                transform: translateY(-20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        
+        .alert-success {
+            background-color: #c6f6d5;
+            border-color: #9ae6b4;
+            color: #2f855a;
+        }
+        
+        .alert-error {
+            background-color: #fed7d7;
+            border-color: #feb2b2;
+            color: #c53030;
+        }
+        
+        .alert-warning {
+            background-color: #fef5e7;
+            border-color: #f6d55c;
+            color: #d69e2e;
+        }
+        
+        .alert-info {
+            background-color: #bee3f8;
+            border-color: #90cdf4;
+            color: #2b6cb0;
+        }
+        
+        .alert i {
+            font-size: 1.25rem;
+        }
+        
+        /* Responsive */
+        @media (max-width: 768px) {
+            .navbar-content {
+                flex-direction: column;
+                gap: 1rem;
+            }
+            
+            .navbar-nav {
+                flex-wrap: wrap;
+                justify-content: center;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Navigation -->
+    <nav class="navbar">
+        <div class="container">
+            <div class="navbar-content">
+                <a href="/" class="navbar-brand">
+                    <i class="fas fa-graduation-cap"></i>
+                    Proctored Exam Platform
+                </a>
+                
+                <ul class="navbar-nav">
+                    <li><a href="/" class="navbar-link">Home</a></li>
+                    
+                    {% if user.is_authenticated %}
+                        <li><a href="{% url 'exams_web:exam_list' %}" class="navbar-link">Exams</a></li>
+                        
+                        {% if user.role in 'examiner,admin' %}
+                        <li><a href="{% url 'exams_web:exam_dashboard' %}" class="navbar-link">Dashboard</a></li>
+                        <li><a href="{% url 'proctoring:dashboard' %}" class="navbar-link">Proctoring</a></li>
+                        {% endif %}
+                        
+                        {% if user.role == 'admin' %}
+                        <li><a href="/admin/" class="navbar-link">Admin</a></li>
+                        {% endif %}
+                        
+                        <li><a href="/profile/" class="navbar-link">Profile</a></li>
+                        <li><a href="/logout/" class="navbar-link">Logout</a></li>
+                    {% else %}
+                        <li><a href="/login/" class="navbar-link">Login</a></li>
+                        <li><a href="/register/" class="navbar-link">Register</a></li>
+                    {% endif %}
+                </ul>
+            </div>
+        </div>
+    </nav>
+    
+    <!-- Main Content -->
+    <main class="main-content">
+        <!-- Messages -->
+        {% if messages %}
+        <div class="container">
+            {% for message in messages %}
+            <div class="alert alert-{{ message.tags }}">
+                <i class="fas fa-{% if message.tags == 'success' %}check-circle{% elif message.tags == 'error' %}exclamation-circle{% elif message.tags == 'warning' %}exclamation-triangle{% else %}info-circle{% endif %}"></i>
+                <span>{{ message }}</span>
+                <button onclick="this.parentElement.style.display='none'" style="margin-left: auto; background: none; border: none; color: inherit; cursor: pointer; font-size: 1.25rem;">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            {% endfor %}
+        </div>
+        {% endif %}
+        
+        {% block content %}{% endblock %}
+    </main>
+    
+    <!-- Footer -->
+    <footer class="footer">
+        <div class="container">
+            <p>&copy; 2024 Proctored Exam Platform. All rights reserved.</p>
+            <p>Secure Online Examination System</p>
+        </div>
+    </footer>
+    
+    <!-- JavaScript -->
+    <script src="{% load static %}{% static 'js/api.js' %}"></script>
+    <script src="{% load static %}{% static 'js/utils.js' %}"></script>
+    <script src="{% load static %}{% static 'js/exam.js' %}"></script>
+    {% block extra_js %}{% endblock %}
+</body>
+</html>

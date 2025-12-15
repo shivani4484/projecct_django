@@ -1,0 +1,519 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Exam Dashboard - {{ block.super }}{% endblock %}
+
+{% block extra_css %}
+<style>
+    .dashboard-header {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        color: white;
+        padding: 2rem 0;
+        margin-bottom: 2rem;
+    }
+    
+    .stats-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+        gap: 1.5rem;
+        margin-bottom: 2rem;
+    }
+    
+    .stat-card {
+        background: white;
+        padding: 2rem;
+        border-radius: 12px;
+        box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+        text-align: center;
+        transition: all 0.3s ease;
+    }
+    
+    .stat-card:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 8px 25px rgba(0,0,0,0.1);
+    }
+    
+    .stat-icon {
+        width: 60px;
+        height: 60px;
+        background: linear-gradient(135deg, #667eea, #764ba2);
+        border-radius: 12px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        margin: 0 auto 1rem auto;
+    }
+    
+    .stat-icon i {
+        font-size: 24px;
+        color: white;
+    }
+    
+    .stat-value {
+        font-size: 2rem;
+        font-weight: 700;
+        color: #2d3748;
+        margin-bottom: 0.5rem;
+    }
+    
+    .stat-label {
+        color: #718096;
+        font-size: 0.875rem;
+        text-transform: uppercase;
+        letter-spacing: 0.025em;
+    }
+    
+    .dashboard-content {
+        display: grid;
+        grid-template-columns: 2fr 1fr;
+        gap: 2rem;
+    }
+    
+    .main-section {
+        background: white;
+        padding: 2rem;
+        border-radius: 12px;
+        box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+    }
+    
+    .sidebar-section {
+        display: flex;
+        flex-direction: column;
+        gap: 1.5rem;
+    }
+    
+    .sidebar-card {
+        background: white;
+        padding: 1.5rem;
+        border-radius: 12px;
+        box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+    }
+    
+    .section-title {
+        font-size: 1.25rem;
+        font-weight: 600;
+        color: #2d3748;
+        margin-bottom: 1.5rem;
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+    }
+    
+    .exam-item {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 1rem;
+        background: #f7fafc;
+        border-radius: 8px;
+        margin-bottom: 1rem;
+        transition: all 0.3s ease;
+    }
+    
+    .exam-item:hover {
+        background: #edf2f7;
+        transform: translateX(4px);
+    }
+    
+    .exam-info h4 {
+        margin: 0 0 0.25rem 0;
+        color: #2d3748;
+        font-size: 1rem;
+    }
+    
+    .exam-meta {
+        font-size: 0.875rem;
+        color: #718096;
+    }
+    
+    .exam-status {
+        padding: 0.25rem 0.75rem;
+        border-radius: 9999px;
+        font-size: 0.75rem;
+        font-weight: 500;
+        text-transform: uppercase;
+    }
+    
+    .status-active {
+        background: #c6f6d5;
+        color: #2f855a;
+    }
+    
+    .status-draft {
+        background: #fed7d7;
+        color: #c53030;
+    }
+    
+    .status-scheduled {
+        background: #fef5e7;
+        color: #d69e2e;
+    }
+    
+    .status-completed {
+        background: #bee3f8;
+        color: #2b6cb0;
+    }
+    
+    .quick-actions {
+        display: flex;
+        gap: 1rem;
+        margin-bottom: 2rem;
+        flex-wrap: wrap;
+    }
+    
+    .action-card {
+        flex: 1;
+        min-width: 200px;
+        background: white;
+        padding: 1.5rem;
+        border-radius: 12px;
+        box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+        text-align: center;
+        transition: all 0.3s ease;
+        text-decoration: none;
+        color: inherit;
+    }
+    
+    .action-card:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 8px 25px rgba(0,0,0,0.1);
+        text-decoration: none;
+        color: inherit;
+    }
+    
+    .action-icon {
+        width: 48px;
+        height: 48px;
+        background: linear-gradient(135deg, #667eea, #764ba2);
+        border-radius: 8px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        margin: 0 auto 1rem auto;
+    }
+    
+    .action-icon i {
+        font-size: 20px;
+        color: white;
+    }
+    
+    .empty-state {
+        text-align: center;
+        padding: 3rem 1rem;
+        color: #718096;
+    }
+    
+    .empty-state i {
+        font-size: 3rem;
+        margin-bottom: 1rem;
+        opacity: 0.5;
+    }
+    
+    @media (max-width: 768px) {
+        .dashboard-content {
+            grid-template-columns: 1fr;
+        }
+        
+        .stats-grid {
+            grid-template-columns: repeat(2, 1fr);
+        }
+        
+        .quick-actions {
+            flex-direction: column;
+        }
+        
+        .action-card {
+            min-width: auto;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<!-- Dashboard Header -->
+<div class="dashboard-header">
+    <div class="container">
+        <h1 class="text-3xl font-bold">
+            {% if user.role == 'candidate' %}
+                My Exam Dashboard
+            {% elif user.role == 'examiner' %}
+                Examiner Dashboard
+            {% else %}
+                Admin Dashboard
+            {% endif %}
+        </h1>
+        <p class="mt-2 opacity-90">
+            {% if user.role == 'candidate' %}
+                Track your exam progress and view available tests
+            {% elif user.role == 'examiner' %}
+                Manage your exams and monitor student performance
+            {% else %}
+                System overview and platform management
+            {% endif %}
+        </p>
+    </div>
+</div>
+
+<div class="container">
+    <!-- Statistics Cards -->
+    <div class="stats-grid">
+        {% if user.role == 'candidate' %}
+        <div class="stat-card">
+            <div class="stat-icon">
+                <i class="fas fa-clipboard-list"></i>
+            </div>
+            <div class="stat-value">{{ available_exams }}</div>
+            <div class="stat-label">Available Exams</div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-icon">
+                <i class="fas fa-check-circle"></i>
+            </div>
+            <div class="stat-value">{{ completed_exams }}</div>
+            <div class="stat-label">Completed Exams</div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-icon">
+                <i class="fas fa-clock"></i>
+            </div>
+            <div class="stat-value">{{ in_progress_exams }}</div>
+            <div class="stat-label">In Progress</div>
+        </div>
+        
+        {% elif user.role == 'examiner' %}
+        <div class="stat-card">
+            <div class="stat-icon">
+                <i class="fas fa-file-alt"></i>
+            </div>
+            <div class="stat-value">{{ total_exams }}</div>
+            <div class="stat-label">Total Exams</div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-icon">
+                <i class="fas fa-play-circle"></i>
+            </div>
+            <div class="stat-value">{{ active_exams }}</div>
+            <div class="stat-label">Active Exams</div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-icon">
+                <i class="fas fa-edit"></i>
+            </div>
+            <div class="stat-value">{{ draft_exams }}</div>
+            <div class="stat-label">Draft Exams</div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-icon">
+                <i class="fas fa-users"></i>
+            </div>
+            <div class="stat-value">{{ total_sessions }}</div>
+            <div class="stat-label">Total Sessions</div>
+        </div>
+        
+        {% else %}
+        <div class="stat-card">
+            <div class="stat-icon">
+                <i class="fas fa-file-alt"></i>
+            </div>
+            <div class="stat-value">{{ total_exams }}</div>
+            <div class="stat-label">Total Exams</div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-icon">
+                <i class="fas fa-play-circle"></i>
+            </div>
+            <div class="stat-value">{{ active_exams }}</div>
+            <div class="stat-label">Active Exams</div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-icon">
+                <i class="fas fa-users"></i>
+            </div>
+            <div class="stat-value">{{ total_sessions }}</div>
+            <div class="stat-label">Total Sessions</div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-icon">
+                <i class="fas fa-user-graduate"></i>
+            </div>
+            <div class="stat-value">{{ total_candidates }}</div>
+            <div class="stat-label">Candidates</div>
+        </div>
+        {% endif %}
+    </div>
+    
+    <!-- Quick Actions -->
+    {% if user.role in 'examiner,admin' %}
+    <div class="quick-actions">
+        <a href="{% url 'exams_web:exam_create' %}" class="action-card">
+            <div class="action-icon">
+                <i class="fas fa-plus"></i>
+            </div>
+            <h3 class="font-semibold">Create Exam</h3>
+            <p class="text-sm text-gray-600 mt-1">Create a new exam</p>
+        </a>
+        <a href="{% url 'exams_web:exam_list' %}" class="action-card">
+            <div class="action-icon">
+                <i class="fas fa-list"></i>
+            </div>
+            <h3 class="font-semibold">View All Exams</h3>
+            <p class="text-sm text-gray-600 mt-1">Browse all exams</p>
+        </a>
+        <a href="/admin/" class="action-card">
+            <div class="action-icon">
+                <i class="fas fa-cog"></i>
+            </div>
+            <h3 class="font-semibold">Admin Panel</h3>
+            <p class="text-sm text-gray-600 mt-1">System administration</p>
+        </a>
+    </div>
+    {% endif %}
+    
+    <!-- Dashboard Content -->
+    <div class="dashboard-content">
+        <!-- Main Section -->
+        <div class="main-section">
+            {% if user.role == 'candidate' %}
+            <h2 class="section-title">
+                <i class="fas fa-history"></i>
+                Recent Exam Sessions
+            </h2>
+            
+            {% if recent_sessions %}
+            {% for session in recent_sessions %}
+            <div class="exam-item">
+                <div class="exam-info">
+                    <h4>{{ session.exam.title }}</h4>
+                    <div class="exam-meta">
+                        {{ session.created_at|date:"M d, Y H:i" }}
+                        {% if session.score %}
+                        • Score: {{ session.score }}%
+                        {% endif %}
+                    </div>
+                </div>
+                <span class="exam-status status-{{ session.status }}">
+                    {{ session.get_status_display }}
+                </span>
+            </div>
+            {% endfor %}
+            {% else %}
+            <div class="empty-state">
+                <i class="fas fa-clipboard-list"></i>
+                <h3 class="text-lg font-semibold mb-2">No Exam Sessions Yet</h3>
+                <p>You haven't taken any exams yet. Check out the available exams to get started.</p>
+                <a href="{% url 'exams_web:exam_list' %}" class="btn btn-primary mt-4">
+                    <i class="fas fa-search"></i>
+                    Browse Exams
+                </a>
+            </div>
+            {% endif %}
+            
+            {% else %}
+            <h2 class="section-title">
+                <i class="fas fa-file-alt"></i>
+                Recent Exams
+            </h2>
+            
+            {% if recent_exams %}
+            {% for exam in recent_exams %}
+            <div class="exam-item">
+                <div class="exam-info">
+                    <h4>{{ exam.title }}</h4>
+                    <div class="exam-meta">
+                        Created {{ exam.created_at|date:"M d, Y" }}
+                        {% if user.role == 'admin' %}
+                        by {{ exam.created_by.get_full_name|default:exam.created_by.username }}
+                        {% endif %}
+                        • {{ exam.duration_minutes }} min
+                    </div>
+                </div>
+                <span class="exam-status status-{{ exam.status }}">
+                    {{ exam.get_status_display }}
+                </span>
+            </div>
+            {% endfor %}
+            {% else %}
+            <div class="empty-state">
+                <i class="fas fa-file-alt"></i>
+                <h3 class="text-lg font-semibold mb-2">No Exams Created Yet</h3>
+                <p>
+                    {% if user.role == 'examiner' %}
+                    You haven't created any exams yet. Create your first exam to get started.
+                    {% else %}
+                    No exams have been created in the system yet.
+                    {% endif %}
+                </p>
+                {% if user.role == 'examiner' %}
+                <a href="{% url 'exams_web:exam_create' %}" class="btn btn-primary mt-4">
+                    <i class="fas fa-plus"></i>
+                    Create First Exam
+                </a>
+                {% endif %}
+            </div>
+            {% endif %}
+            {% endif %}
+        </div>
+        
+        <!-- Sidebar -->
+        <div class="sidebar-section">
+            <!-- Quick Links -->
+            <div class="sidebar-card">
+                <h3 class="section-title">
+                    <i class="fas fa-external-link-alt"></i>
+                    Quick Links
+                </h3>
+                <div class="flex flex-col gap-2">
+                    <a href="{% url 'exams_web:exam_list' %}" class="btn btn-secondary btn-sm">
+                        <i class="fas fa-list"></i>
+                        All Exams
+                    </a>
+                    {% if user.role == 'candidate' %}
+                    <a href="/profile/" class="btn btn-secondary btn-sm">
+                        <i class="fas fa-user"></i>
+                        My Profile
+                    </a>
+                    {% endif %}
+                    {% if user.role in 'examiner,admin' %}
+                    <a href="{% url 'exams_web:exam_create' %}" class="btn btn-secondary btn-sm">
+                        <i class="fas fa-plus"></i>
+                        Create Exam
+                    </a>
+                    {% endif %}
+                    {% if user.role == 'admin' %}
+                    <a href="/admin/" class="btn btn-secondary btn-sm">
+                        <i class="fas fa-cog"></i>
+                        Admin Panel
+                    </a>
+                    {% endif %}
+                </div>
+            </div>
+            
+            <!-- System Status -->
+            <div class="sidebar-card">
+                <h3 class="section-title">
+                    <i class="fas fa-heartbeat"></i>
+                    System Status
+                </h3>
+                <div class="space-y-2">
+                    <div class="flex justify-between items-center">
+                        <span class="text-sm">Platform Status</span>
+                        <span class="text-green-600 text-sm font-medium">
+                            <i class="fas fa-circle text-xs"></i> Online
+                        </span>
+                    </div>
+                    <div class="flex justify-between items-center">
+                        <span class="text-sm">Proctoring Service</span>
+                        <span class="text-green-600 text-sm font-medium">
+                            <i class="fas fa-circle text-xs"></i> Active
+                        </span>
+                    </div>
+                    <div class="flex justify-between items-center">
+                        <span class="text-sm">Last Updated</span>
+                        <span class="text-gray-600 text-sm">Just now</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

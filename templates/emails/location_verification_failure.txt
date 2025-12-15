@@ -1,0 +1,22 @@
+Location Verification Issue Alert
+
+User: {{ user.username }} ({{ user.email }})
+User ID: {{ user.id }}
+Name: {{ user.first_name }} {{ user.last_name }}
+
+Location Details:
+- IP Address: {{ ip_address }}
+- Location: {{ location }}
+- Status: Failed
+- Failure Reason: {{ failure_reason }}
+- Timestamp: {{ verification.updated_at }}
+
+The user's location verification has failed. This may require admin intervention
+depending on the nature of the failure.
+
+Admin Actions:
+1. Review the verification details in the admin panel: {{ admin_url }}
+2. If this is a legitimate international candidate, consider generating a secure access link
+3. Investigate potential security issues if the failure seems suspicious
+
+This is an automated notification from the Proctored Exam Platform.

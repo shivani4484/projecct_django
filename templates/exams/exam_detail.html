@@ -1,0 +1,475 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}{{ exam.title }} - {{ block.super }}{% endblock %}
+
+{% block extra_css %}
+<style>
+    .exam-header {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        color: white;
+        padding: 3rem 0;
+        margin-bottom: 2rem;
+    }
+    
+    .exam-title {
+        font-size: 2.5rem;
+        font-weight: 700;
+        margin-bottom: 1rem;
+    }
+    
+    .exam-meta {
+        display: flex;
+        gap: 2rem;
+        font-size: 1rem;
+        opacity: 0.9;
+        flex-wrap: wrap;
+    }
+    
+    .exam-content {
+        display: grid;
+        grid-template-columns: 2fr 1fr;
+        gap: 2rem;
+        margin-bottom: 2rem;
+    }
+    
+    .exam-main {
+        background: white;
+        padding: 2rem;
+        border-radius: 12px;
+        box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+    }
+    
+    .exam-sidebar {
+        display: flex;
+        flex-direction: column;
+        gap: 1.5rem;
+    }
+    
+    .sidebar-card {
+        background: white;
+        padding: 1.5rem;
+        border-radius: 12px;
+        box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+    }
+    
+    .sidebar-card h3 {
+        margin: 0 0 1rem 0;
+        color: #2d3748;
+        font-size: 1.125rem;
+    }
+    
+    .exam-stats {
+        display: grid;
+        grid-template-columns: repeat(2, 1fr);
+        gap: 1rem;
+    }
+    
+    .stat-item {
+        text-align: center;
+        padding: 1rem;
+        background: #f7fafc;
+        border-radius: 8px;
+    }
+    
+    .stat-value {
+        font-size: 1.5rem;
+        font-weight: 600;
+        color: #2d3748;
+        display: block;
+    }
+    
+    .stat-label {
+        font-size: 0.875rem;
+        color: #718096;
+        margin-top: 0.25rem;
+    }
+    
+    .question-list {
+        margin-top: 2rem;
+    }
+    
+    .question-item {
+        background: #f7fafc;
+        padding: 1.5rem;
+        border-radius: 8px;
+        margin-bottom: 1rem;
+        border-left: 4px solid #667eea;
+    }
+    
+    .question-header {
+        display: flex;
+        justify-content: between;
+        align-items: center;
+        margin-bottom: 1rem;
+    }
+    
+    .question-title {
+        font-weight: 600;
+        color: #2d3748;
+        margin: 0;
+    }
+    
+    .question-points {
+        background: #667eea;
+        color: white;
+        padding: 0.25rem 0.75rem;
+        border-radius: 9999px;
+        font-size: 0.875rem;
+        font-weight: 500;
+    }
+    
+    .question-content {
+        color: #4a5568;
+        margin-bottom: 1rem;
+        line-height: 1.6;
+    }
+    
+    .question-options {
+        display: grid;
+        gap: 0.5rem;
+    }
+    
+    .option-item {
+        padding: 0.75rem;
+        background: white;
+        border-radius: 6px;
+        border: 1px solid #e2e8f0;
+        display: flex;
+        align-items: center;
+        gap: 0.75rem;
+    }
+    
+    .option-item.correct {
+        background: #c6f6d5;
+        border-color: #9ae6b4;
+        color: #2f855a;
+    }
+    
+    .option-letter {
+        width: 24px;
+        height: 24px;
+        background: #e2e8f0;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 0.875rem;
+        font-weight: 600;
+        color: #4a5568;
+    }
+    
+    .option-item.correct .option-letter {
+        background: #48bb78;
+        color: white;
+    }
+    
+    .exam-actions {
+        display: flex;
+        gap: 1rem;
+        justify-content: center;
+        margin-top: 2rem;
+    }
+    
+    .session-history {
+        margin-top: 1rem;
+    }
+    
+    .session-item {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 0.75rem;
+        background: #f7fafc;
+        border-radius: 6px;
+        margin-bottom: 0.5rem;
+    }
+    
+    .session-status {
+        padding: 0.25rem 0.75rem;
+        border-radius: 9999px;
+        font-size: 0.75rem;
+        font-weight: 500;
+        text-transform: uppercase;
+    }
+    
+    .session-status.completed {
+        background: #c6f6d5;
+        color: #2f855a;
+    }
+    
+    .session-status.in-progress {
+        background: #fef5e7;
+        color: #d69e2e;
+    }
+    
+    @media (max-width: 768px) {
+        .exam-content {
+            grid-template-columns: 1fr;
+        }
+        
+        .exam-meta {
+            flex-direction: column;
+            gap: 0.5rem;
+        }
+        
+        .exam-stats {
+            grid-template-columns: 1fr;
+        }
+        
+        .exam-actions {
+            flex-direction: column;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<!-- Exam Header -->
+<div class="exam-header">
+    <div class="container">
+        <h1 class="exam-title">{{ exam.title }}</h1>
+        <div class="exam-meta">
+            <span><i class="fas fa-user"></i> Created by {{ exam.created_by.get_full_name|default:exam.created_by.username }}</span>
+            <span><i class="fas fa-clock"></i> {{ exam.duration_minutes }} minutes</span>
+            <span><i class="fas fa-calendar"></i> {{ exam.start_time|date:"M d, Y H:i" }}</span>
+            <span><i class="fas fa-calendar-times"></i> {{ exam.end_time|date:"M d, Y H:i" }}</span>
+            {% if exam.is_proctored %}
+            <span><i class="fas fa-video"></i> Proctored Exam</span>
+            {% endif %}
+        </div>
+    </div>
+</div>
+
+<div class="container">
+    <!-- Access Message -->
+    {% if access_message %}
+    <div class="alert alert-info mb-4" style="background: #e6fffa; border: 1px solid #38b2ac; color: #2d3748; padding: 1rem; border-radius: 8px; margin-bottom: 2rem;">
+        <i class="fas fa-info-circle"></i>
+        {{ access_message }}
+    </div>
+    {% endif %}
+    
+    <div class="exam-content">
+        <!-- Main Content -->
+        <div class="exam-main">
+            <!-- Description -->
+            {% if exam.description %}
+            <div class="mb-6">
+                <h2 class="text-xl font-semibold mb-3">Description</h2>
+                <p class="text-gray-600 leading-relaxed">{{ exam.description }}</p>
+            </div>
+            {% endif %}
+            
+            <!-- Questions Preview (for candidates) or Full Questions (for examiners/admins) -->
+            <div class="question-list">
+                <h2 class="text-xl font-semibold mb-4">
+                    Questions ({{ questions.count }})
+                </h2>
+                
+                {% if user.role == 'candidate' %}
+                    <!-- Candidates see only question overview, not content -->
+                    {% for question in questions %}
+                    <div class="question-item">
+                        <div class="question-header">
+                            <h3 class="question-title">
+                                Question {{ question.order }}: {{ question.title }}
+                            </h3>
+                            <span class="question-points">{{ question.points }} pts</span>
+                        </div>
+                        
+                        <div class="text-sm text-gray-500 mt-2">
+                            <i class="fas fa-info-circle"></i>
+                            {% if question.question_type == 'mcq' %}
+                                Multiple Choice Question
+                            {% elif question.question_type == 'descriptive' %}
+                                Descriptive Question
+                                {% if question.descriptive_details and question.descriptive_details.word_limit %}
+                                (Max {{ question.descriptive_details.word_limit }} words)
+                                {% endif %}
+                            {% elif question.question_type == 'coding' %}
+                                Coding Question
+                            {% else %}
+                                {{ question.question_type|title }} Question
+                            {% endif %}
+
+                        </div>
+                        
+                        <div class="mt-3 p-3 bg-blue-50 border border-blue-200 rounded-lg">
+                            <p class="text-sm text-blue-700">
+                                <i class="fas fa-lock"></i>
+                                Question content will be revealed when you start the exam
+                            </p>
+                        </div>
+                    </div>
+                    {% empty %}
+                    <div class="text-center py-8 text-gray-500">
+                        <i class="fas fa-question-circle text-4xl mb-4 opacity-50"></i>
+                        <p>No questions have been added to this exam yet.</p>
+                    </div>
+                    {% endfor %}
+                {% else %}
+                    <!-- Examiners and admins see full question content -->
+                    {% for question in questions %}
+                    <div class="question-item">
+                        <div class="question-header">
+                            <h3 class="question-title">
+                                Question {{ question.order }}: {{ question.title }}
+                            </h3>
+                            <span class="question-points">{{ question.points }} pts</span>
+                        </div>
+                        
+                        <div class="question-content">
+                            {{ question.content|linebreaks }}
+                        </div>
+                        
+                        {% if question.question_type == 'mcq' and question.mcq_details %}
+                        <div class="question-options">
+                            {% for option in question.mcq_details.options.all %}
+                            <div class="option-item {% if option.is_correct %}correct{% endif %}">
+                                <span class="option-letter">
+                                    {% if forloop.counter == 1 %}A{% elif forloop.counter == 2 %}B{% elif forloop.counter == 3 %}C{% elif forloop.counter == 4 %}D{% elif forloop.counter == 5 %}E{% else %}{{ forloop.counter }}{% endif %}
+                                </span>
+                                <span>{{ option.content }}</span>
+                                {% if option.is_correct %}
+                                <i class="fas fa-check ml-auto"></i>
+                                {% endif %}
+                            </div>
+                            {% endfor %}
+                        </div>
+                        {% elif question.question_type == 'descriptive' %}
+                        <div class="text-sm text-gray-500 mt-2">
+                            <i class="fas fa-info-circle"></i>
+                            Descriptive answer required
+                            {% if question.descriptive_details.word_limit %}
+                            (Max {{ question.descriptive_details.word_limit }} words)
+                            {% endif %}
+                        </div>
+                        {% endif %}
+                    </div>
+                    {% empty %}
+                    <div class="text-center py-8 text-gray-500">
+                        <i class="fas fa-question-circle text-4xl mb-4 opacity-50"></i>
+                        <p>No questions have been added to this exam yet.</p>
+                    </div>
+                    {% endfor %}
+                {% endif %}
+            </div>
+        </div>
+        
+        <!-- Sidebar -->
+        <div class="exam-sidebar">
+            <!-- Exam Info -->
+            <div class="sidebar-card">
+                <h3>Exam Information</h3>
+                <div class="exam-stats">
+                    <div class="stat-item">
+                        <span class="stat-value">{{ questions.count }}</span>
+                        <span class="stat-label">Questions</span>
+                    </div>
+                    <div class="stat-item">
+                        <span class="stat-value">{{ exam.total_marks|floatformat:0 }}</span>
+                        <span class="stat-label">Total Marks</span>
+                    </div>
+                    <div class="stat-item">
+                        <span class="stat-value">{{ exam.passing_marks|floatformat:0 }}</span>
+                        <span class="stat-label">Passing Marks</span>
+                    </div>
+                    <div class="stat-item">
+                        <span class="stat-value">{{ exam.duration_minutes }}</span>
+                        <span class="stat-label">Minutes</span>
+                    </div>
+                </div>
+                
+                <div class="mt-4">
+                    <div class="flex items-center justify-between py-2">
+                        <span>Status:</span>
+                        <span class="badge badge-status-{{ exam.status }}">
+                            {{ exam.get_status_display }}
+                        </span>
+                    </div>
+                    <div class="flex items-center justify-between py-2">
+                        <span>Proctored:</span>
+                        <span class="{% if exam.is_proctored %}text-green-600{% else %}text-gray-500{% endif %}">
+                            {% if exam.is_proctored %}Yes{% else %}No{% endif %}
+                        </span>
+                    </div>
+                    <div class="flex items-center justify-between py-2">
+                        <span>Randomize Questions:</span>
+                        <span class="{% if exam.randomize_questions %}text-green-600{% else %}text-gray-500{% endif %}">
+                            {% if exam.randomize_questions %}Yes{% else %}No{% endif %}
+                        </span>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Exam Statistics (for examiners/admins) -->
+            {% if exam_stats %}
+            <div class="sidebar-card">
+                <h3>Exam Statistics</h3>
+                <div class="exam-stats">
+                    <div class="stat-item">
+                        <span class="stat-value">{{ exam_stats.total_sessions }}</span>
+                        <span class="stat-label">Total Sessions</span>
+                    </div>
+                    <div class="stat-item">
+                        <span class="stat-value">{{ exam_stats.completed_sessions }}</span>
+                        <span class="stat-label">Completed</span>
+                    </div>
+                    <div class="stat-item">
+                        <span class="stat-value">{{ exam_stats.in_progress_sessions }}</span>
+                        <span class="stat-label">In Progress</span>
+                    </div>
+                    <div class="stat-item">
+                        <span class="stat-value">{{ exam_stats.average_score|floatformat:1 }}%</span>
+                        <span class="stat-label">Avg Score</span>
+                    </div>
+                </div>
+            </div>
+            {% endif %}
+            
+            <!-- User Sessions (for candidates) -->
+            {% if user_sessions %}
+            <div class="sidebar-card">
+                <h3>Your Attempts</h3>
+                <div class="session-history">
+                    {% for session in user_sessions %}
+                    <div class="session-item">
+                        <div>
+                            <div class="font-medium">Attempt {{ forloop.counter }}</div>
+                            <div class="text-sm text-gray-500">{{ session.created_at|date:"M d, Y H:i" }}</div>
+                        </div>
+                        <span class="session-status {{ session.status }}">
+                            {{ session.get_status_display }}
+                        </span>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+    
+    <!-- Action Buttons -->
+    <div class="exam-actions">
+        <a href="{% url 'exams_web:exam_list' %}" class="btn btn-secondary">
+            <i class="fas fa-arrow-left"></i>
+            Back to Exams
+        </a>
+        
+        {% if can_take_exam %}
+        <a href="{% url 'exams_web:exam_take' exam.id %}" class="btn btn-primary btn-lg">
+            <i class="fas fa-play"></i>
+            Start Exam
+        </a>
+        {% endif %}
+        
+        {% if user.role in 'examiner,admin' and exam.created_by == user %}
+        <a href="#" class="btn btn-secondary">
+            <i class="fas fa-edit"></i>
+            Edit Exam
+        </a>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

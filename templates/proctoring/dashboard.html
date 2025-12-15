@@ -1,0 +1,228 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Proctoring Dashboard{% endblock %}
+
+{% block extra_css %}
+<style>
+    .dashboard-header {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        color: white;
+        padding: 2rem;
+        border-radius: 12px;
+        margin-bottom: 2rem;
+    }
+    
+    .stats-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+        gap: 1.5rem;
+        margin-bottom: 2rem;
+    }
+    
+    .stat-card {
+        background: white;
+        padding: 1.5rem;
+        border-radius: 12px;
+        box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        text-align: center;
+    }
+    
+    .stat-number {
+        font-size: 2rem;
+        font-weight: bold;
+        color: #667eea;
+    }
+    
+    .stat-label {
+        color: #718096;
+        font-size: 0.875rem;
+        margin-top: 0.5rem;
+    }
+    
+    .sessions-section {
+        background: white;
+        border-radius: 12px;
+        box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        overflow: hidden;
+    }
+    
+    .section-header {
+        background: #f8fafc;
+        padding: 1rem 1.5rem;
+        border-bottom: 1px solid #e2e8f0;
+        font-weight: 600;
+        color: #2d3748;
+    }
+    
+    .session-item {
+        padding: 1rem 1.5rem;
+        border-bottom: 1px solid #f1f5f9;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+    }
+    
+    .session-item:last-child {
+        border-bottom: none;
+    }
+    
+    .session-info h4 {
+        margin: 0 0 0.5rem 0;
+        color: #2d3748;
+    }
+    
+    .session-meta {
+        color: #718096;
+        font-size: 0.875rem;
+    }
+    
+    .session-actions {
+        display: flex;
+        gap: 0.5rem;
+    }
+    
+    .status-badge {
+        padding: 0.25rem 0.75rem;
+        border-radius: 20px;
+        font-size: 0.75rem;
+        font-weight: 600;
+        text-transform: uppercase;
+    }
+    
+    .status-active {
+        background: #c6f6d5;
+        color: #22543d;
+    }
+    
+    .status-completed {
+        background: #bee3f8;
+        color: #2a4365;
+    }
+    
+    .btn {
+        padding: 0.5rem 1rem;
+        border-radius: 6px;
+        text-decoration: none;
+        font-size: 0.875rem;
+        font-weight: 500;
+        transition: all 0.3s ease;
+        border: none;
+        cursor: pointer;
+    }
+    
+    .btn-primary {
+        background: #667eea;
+        color: white;
+    }
+    
+    .btn-primary:hover {
+        background: #5a67d8;
+        text-decoration: none;
+        color: white;
+    }
+    
+    .btn-secondary {
+        background: #e2e8f0;
+        color: #4a5568;
+    }
+    
+    .btn-secondary:hover {
+        background: #cbd5e0;
+        text-decoration: none;
+        color: #2d3748;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container">
+    <!-- Header -->
+    <div class="dashboard-header">
+        <h1 class="text-3xl font-bold mb-2">Proctoring Dashboard</h1>
+        <p class="opacity-90">Monitor and review exam proctoring sessions and incidents</p>
+        {% if debug_info %}
+        <div class="mt-4 text-sm opacity-75">
+            Debug: {{ debug_info.total_exams }} exams, {{ debug_info.proctored_exams }} proctored, 
+            {{ debug_info.total_exam_sessions }} sessions, {{ debug_info.proctored_exam_sessions }} proctored sessions
+        </div>
+        {% if debug_info.total_exam_sessions == 0 %}
+        <div class="mt-2 text-sm bg-yellow-100 text-yellow-800 p-2 rounded">
+            No exam sessions found. Candidates need to take exams to generate proctoring data.
+        </div>
+        {% elif debug_info.proctored_exam_sessions == 0 %}
+        <div class="mt-2 text-sm bg-blue-100 text-blue-800 p-2 rounded">
+            No proctored exam sessions found. Make sure exams have proctoring enabled.
+        </div>
+        {% endif %}
+        {% endif %}
+    </div>
+    
+    <!-- Statistics -->
+    <div class="stats-grid">
+        <div class="stat-card">
+            <div class="stat-number">{{ stats.total_sessions }}</div>
+            <div class="stat-label">Total Sessions</div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-number">{{ stats.active_sessions }}</div>
+            <div class="stat-label">Active Sessions</div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-number">{{ stats.total_incidents }}</div>
+            <div class="stat-label">Total Incidents</div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-number">{{ stats.high_risk_sessions }}</div>
+            <div class="stat-label">High Risk Sessions</div>
+        </div>
+    </div>
+    
+    <!-- Sessions -->
+    <div class="sessions-section">
+        <div class="section-header">
+            <i class="fas fa-video mr-2"></i>
+            Proctoring Sessions
+        </div>
+        
+        {% for session in sessions %}
+        <div class="session-item">
+            <div class="session-info">
+                <h4>{{ session.exam_session.exam.title }}</h4>
+                <div class="session-meta">
+                    <span><i class="fas fa-user"></i> {{ session.exam_session.candidate.username }}</span>
+                    <span class="ml-4"><i class="fas fa-clock"></i> {{ session.created_at|date:"M d, Y H:i" }}</span>
+                    <span class="ml-4">
+                        <span class="status-badge status-{{ session.status }}">
+                            {{ session.get_status_display }}
+                        </span>
+                    </span>
+                    {% if session.incidents.count %}
+                    <span class="ml-4 text-red-600">
+                        <i class="fas fa-exclamation-triangle"></i>
+                        {{ session.incidents.count }} incident{{ session.incidents.count|pluralize }}
+                    </span>
+                    {% endif %}
+                </div>
+            </div>
+            
+            <div class="session-actions">
+                <a href="{% url 'proctoring:session_detail' session.id %}" class="btn btn-primary">
+                    <i class="fas fa-eye"></i>
+                    View Details
+                </a>
+                <a href="{% url 'proctoring:export_session' session.id %}" class="btn btn-secondary">
+                    <i class="fas fa-download"></i>
+                    Export
+                </a>
+            </div>
+        </div>
+        {% empty %}
+        <div class="p-8 text-center text-gray-500">
+            <i class="fas fa-video text-4xl mb-4 opacity-50"></i>
+            <p>No proctoring sessions found.</p>
+        </div>
+        {% endfor %}
+    </div>
+</div>
+{% endblock %}
